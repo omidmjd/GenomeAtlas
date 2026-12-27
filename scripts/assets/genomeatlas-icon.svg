@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="ga-icon-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d9488" />
+      <stop offset="55%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <radialGradient id="ga-icon-glow" cx="0.8" cy="0.16" r="0.6">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="118" fill="url(#ga-icon-grad)" />
+  <rect x="24" y="24" width="464" height="464" rx="118" fill="url(#ga-icon-glow)" />
+  <circle cx="388" cy="126" r="118" fill="#ffffff" opacity="0.08" />
+  <g transform="translate(256 256) scale(11.4)">
+    <path d="M-8 -13 C 8 -6, -8 6, 8 13" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" />
+    <path d="M8 -13 C -8 -6, 8 6, -8 13" fill="none" stroke="#bbf7d0" stroke-width="3.2" stroke-linecap="round" />
+    <line x1="-6" y1="-6" x2="6" y2="-6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9" />
+    <line x1="-3" y1="0" x2="3" y2="0" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9" />
+    <line x1="-6" y1="6" x2="6" y2="6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9" />
+  </g>
+</svg>

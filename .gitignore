@@ -1,0 +1,33 @@
+# Dependencies and build outputs
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local databases, caches and logs
+data/
+*.db
+*.sqlite
+*.sqlite3
+.ingest_cache/
+*.log
+.DS_Store
+
+# Environment files (keep the examples)
+.env
+.env.*
+!.env.example
+
+# Portable toolchains (Node, JDK, Android build-tools, git, gh) - not part of the source
+.tools/
+
+# Android app build outputs and signing key (rebuilt by scripts/build-android-apk.ps1)
+.android-build/
+android/genomeatlas-dev.keystore
+frontend/public/downloads/*.apk

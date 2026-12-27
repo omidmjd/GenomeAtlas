@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg">#F6F8FC</color>
+    <!-- Matches the teal corner of the GenomeAtlas gradient tile (behind the adaptive foreground). -->
+    <color name="ic_launcher_background">#0D9488</color>
+    <color name="teal">#0D9488</color>
+    <color name="ink">#0F172A</color>
+    <color name="white">#FFFFFF</color>
+</resources>

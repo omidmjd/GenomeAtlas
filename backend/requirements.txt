@@ -1,0 +1,13 @@
+# Backend: FastAPI + SQLAlchemy
+fastapi
+uvicorn[standard]
+sqlalchemy
+httpx
+pydantic
+pydantic-settings
+python-dotenv
+apscheduler
+pytest
+psycopg[binary]
+
+# Frontend: Next.js + React + Tailwind + Cytoscape
