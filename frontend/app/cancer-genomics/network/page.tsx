@@ -112,7 +112,27 @@ export default function ProstateCancerNetworkPage() {
       activeTypes.includes(graph.nodes.find((node) => node.id === edge.source)?.type || "") &&
       activeTypes.includes(graph.nodes.find((node) => node.id === edge.target)?.type || "")),
   }), [graph, activeTypes, activeKinds]);
-  const selectedEdge = graph.edges.find((edge) => edge.id === selectedEdgeId) || null;
+  const selectedEdge = filteredGraph.edges.find((edge) => edge.id === selectedEdgeId) || null;
+  useEffect(() => {
+    if (selectedEdgeId && !filteredGraph.edges.some((edge) => edge.id === selectedEdgeId)) {
+      setSelectedEdgeId(null);
+    }
+  }, [filteredGraph.edges, selectedEdgeId]);
+
+  const selectedEdgeSources = useMemo(() => {
+    if (!selectedEdge) return [];
+    const sourceTerms: Record<string, string[]> = {
+      variant: ["clinvar"],
+      disease: ["uniprot", "ensembl"],
+      pathway: ["reactome"],
+      drug: ["chembl"],
+      location: [],
+    };
+    const terms = sourceTerms[selectedEdge.kind] || [];
+    return graph.provenance.filter((item) =>
+      terms.some((term) => item.source.toLowerCase().includes(term)),
+    );
+  }, [graph.provenance, selectedEdge]);
 
   function toggleGene(symbol: string) {
     setSelected((current) => current.includes(symbol) ? current.filter((item) => item !== symbol) : [...current, symbol]);
@@ -195,7 +215,28 @@ export default function ProstateCancerNetworkPage() {
           <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{graph.nodes.find((node) => node.id === edge.source)?.label || edge.source} → {graph.nodes.find((node) => node.id === edge.target)?.label || edge.target}</span>
           <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{edge.label} · {edge.kind}</span>
         </button>)}</div>
-        {selectedEdge && <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50/50 p-4 text-sm dark:border-teal-900 dark:bg-teal-950/20"><h3 className="font-semibold text-slate-900 dark:text-white">Selected relationship</h3><p className="mt-1 text-slate-700 dark:text-slate-200">{selectedEdge.label} ({selectedEdge.kind})</p>{typeof selectedEdge.evidence === "string" && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">Evidence context: {selectedEdge.evidence}</p>}<p className="mt-2 text-xs text-slate-500 dark:text-slate-400">This description is supplied by the source service; it is not an independently assigned evidence grade.</p></div>}
+        {selectedEdge && <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50/50 p-4 text-sm dark:border-teal-900 dark:bg-teal-950/20">
+          <h3 className="font-semibold text-slate-900 dark:text-white">Selected relationship</h3>
+          <p className="mt-1 text-slate-700 dark:text-slate-200">{selectedEdge.label} ({selectedEdge.kind})</p>
+          {typeof selectedEdge.evidence === "string" && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">Evidence context: {selectedEdge.evidence}</p>}
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {[{ title: "Source entity", node: graph.nodes.find((node) => node.id === selectedEdge.source) }, { title: "Target entity", node: graph.nodes.find((node) => node.id === selectedEdge.target) }].map(({ title, node }) => <div key={title} className="rounded-lg border border-teal-100 bg-white/70 p-3 dark:border-teal-900 dark:bg-slate-900/50">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{title}</p>
+              <p className="mt-1 font-semibold text-slate-800 dark:text-slate-100">{node?.label || "Unknown entity"}</p>
+              <p className="text-xs text-slate-500">{node?.sublabel || node?.type || "No additional description"}</p>
+              {node?.href && <Link href={node.href} className="mt-2 inline-flex text-xs font-semibold text-teal-700 hover:underline dark:text-teal-300">Open entity record</Link>}
+              {node?.meta && Object.keys(node.meta).length > 0 && <dl className="mt-2 space-y-1 border-t border-slate-100 pt-2 text-xs dark:border-slate-700">{Object.entries(node.meta).map(([key, value]) => <div key={key} className="flex flex-wrap justify-between gap-2"><dt className="text-slate-500">{key.replaceAll("_", " ")}</dt><dd className="font-medium text-slate-700 dark:text-slate-200">{typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? String(value) : Array.isArray(value) ? value.join(", ") : value == null ? "Not supplied" : JSON.stringify(value)}</dd></div>)}</dl>}
+            </div>)}
+          </div>
+          <div className="mt-3">
+            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Related source provenance</p>
+            {selectedEdgeSources.length > 0 ? <ul className="mt-2 space-y-2">{selectedEdgeSources.map((source, index) => <li key={source.source + index} className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-slate-600 dark:text-slate-300">{source.source}{source.retrieved_at ? ` · retrieved ${source.retrieved_at}` : ""}</span>
+              {source.url && <a href={source.url} target="_blank" rel="noreferrer" className="font-semibold text-teal-700 hover:underline dark:text-teal-300">Open source <ExternalLink size={11} className="inline" /></a>}
+            </li>)}</ul> : <p className="mt-1 text-xs text-slate-500">No matching source URL was supplied for this relationship in the current response.</p>}
+          </div>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Source context is not an independently assigned evidence grade. ClinVar classification is variant-level; ChEMBL target mechanisms do not establish clinical benefit or treatment eligibility.</p>
+        </div>}
         {filteredGraph.edges.length === 0 && <p className="mt-3 text-sm text-slate-500">No relationships match the current filters.</p>}
       </section>
 
