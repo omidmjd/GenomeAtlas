@@ -60,6 +60,11 @@ export default function CancerGenomicsPage() {
         </div>
       </PageHeader>
 
+      <section className="card flex flex-col gap-3 border-teal-200/80 bg-teal-50/50 p-5 dark:border-teal-900/60 dark:bg-teal-950/20 sm:flex-row sm:items-center sm:justify-between">
+        <div><p className="text-xs font-bold uppercase tracking-wide text-teal-700 dark:text-teal-300">Explore relationships</p><h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">Open the interactive prostate cancer knowledge graph</h2><p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-300">Combine selected gene networks and inspect source-linked variants, pathways, disease associations and drug records.</p></div>
+        <Link href="/cancer-genomics/network" className="btn-primary shrink-0">Open evidence network <ArrowUpRight size={15} /></Link>
+      </section>
+
       <section className="grid gap-4 sm:grid-cols-3">
         {[
           { title: "Gene discovery", body: "Open a gene record and review its annotations, transcripts and linked evidence.", icon: Dna },
