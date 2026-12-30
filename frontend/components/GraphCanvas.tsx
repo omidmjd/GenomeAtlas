@@ -35,6 +35,7 @@ export function GraphCanvas({ graph }: { graph: GraphResponse }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    setFailed(false);
     if (!graph || !graph.nodes || graph.nodes.length === 0) return;
     let disposed = false;
     let cy: any = null;
