@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fchromosomes\u002F[name]","\u002Fdiseases\u002F[id]","\u002Fgenes\u002F[identifier]","\u002Fpathways\u002F[st_id]","\u002Ftherapeutics\u002F[chembl_id]","\u002Fvariants\u002F[uid]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()
