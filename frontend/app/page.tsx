@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Activity,
+  BookOpen,
   ArrowRight,
   BadgeInfo,
   ChevronRight,
@@ -181,6 +182,9 @@ export default function Dashboard() {
               </Link>
               <Link href="/genes/BRCA1" className="btn-secondary">
                 <Dna size={16} /> Open a gene page
+              </Link>
+              <Link href="/workspaces" className="btn-primary">
+                <BookOpen size={16} /> Choose a workspace
               </Link>
               <Link href="/therapeutics" className="btn-secondary">
                 <Pill size={16} /> Browse therapeutics
