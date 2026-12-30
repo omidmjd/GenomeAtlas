@@ -17,11 +17,14 @@ A read-only edition of GenomeAtlas is published at
 macOS, Linux, iPhone/iPad and Android, with no install or backend required. On phones, use
 the browser's **Add to Home Screen** option to keep it as a full-screen icon.
 
-- [`scripts/publish-pages.ps1`](scripts/publish-pages.ps1) builds the Next.js frontend as a
-  static export (`STATIC_EXPORT=1`, `NEXT_PUBLIC_STATIC_API=1`,
-  `NEXT_PUBLIC_BASE_PATH=/GenomeAtlas`), commits the exported files to the `gh-pages` branch
-  and pushes it. GitHub Pages serves that branch at `/GenomeAtlas/`
-  (Settings → Pages → Deploy from a branch → `gh-pages` / `/ (root)`).
+- [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) builds the
+  Next.js frontend as a static export (`STATIC_EXPORT=1`, `NEXT_PUBLIC_STATIC_API=1`,
+  `NEXT_PUBLIC_BASE_PATH=/GenomeAtlas`) and deploys it to GitHub Pages on every push to
+  `main` (Pages source: **GitHub Actions**).
+- [`scripts/publish-pages.ps1`](scripts/publish-pages.ps1) builds the same static export
+  locally and pushes it to the `gh-pages` branch. Set Pages source to **Deploy from a branch**
+  → `gh-pages` / `/ (root)` to serve that branch; this is the fallback when Actions is
+  unavailable or when publishing a prebuilt export with `-SkipBuild`.
 - Instead of calling FastAPI, the exported site answers API requests from the bundled JSON
   snapshot in [`frontend/public/api-snapshot/`](frontend/public/api-snapshot): 12 cached
   genes with 1,307 linked ClinVar variant records, diseases, pathways, therapeutics and
@@ -44,9 +47,14 @@ the snapshot, then rebuild and publish the static site:
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
 # terminal 2, from the repository root: refresh frontend\public\api-snapshot\
 backend\.venv\Scripts\python.exe scripts\build_static_snapshot.py
-# rebuild the static export and push it to the gh-pages branch
+# optional: rebuild the static export and push it to the gh-pages fallback branch
 powershell -ExecutionPolicy Bypass -File scripts\publish-pages.ps1
 ```
+
+Then commit the refreshed snapshot under `frontend\public\api-snapshot\` and push to `main`;
+the Pages workflow rebuilds and redeploys the public site automatically. Pushing a change to
+`.github/workflows/` needs a token with the `workflow` scope (or edit the workflow in the
+GitHub web UI).
 
 ## Quick start (Windows)
 
@@ -220,10 +228,13 @@ How it works and what to know:
   `launch-genomeatlas.ps1`), `stop-genomeatlas.ps1`, `install-desktop.ps1`/`.bat`, QR poster
   helpers (`show-iphone-qr.ps1`, `show-android-qr.ps1`, `iphone_qr.py`), `build-android-apk.ps1`,
   `build_static_snapshot.py` (refreshes the bundled snapshot from the local API),
-  `publish-pages.ps1` (rebuilds the static export and pushes it to the `gh-pages` branch used
-  by GitHub Pages) and icon assets.
-- `gh-pages` branch (remote) — generated static export served by GitHub Pages at
-  `https://omidmjd.github.io/GenomeAtlas/`; publish it with `scripts\publish-pages.ps1`.
+  `publish-pages.ps1` (rebuilds the static export and pushes it to the `gh-pages` fallback
+  branch) and icon assets.
+- `.github/workflows/deploy-pages.yml` — GitHub Actions workflow that builds the static
+  export and deploys it to GitHub Pages on every push to `main`.
+- `gh-pages` branch (remote) — generated static export published by
+  `scripts\publish-pages.ps1`; served only when the Pages source is set to
+  **Deploy from a branch** → `gh-pages`.
 - `android/` — native Android WebView shell (`AndroidManifest.xml`,
   `src/com/genomeatlas/app/MainActivity.java`, resources); built into
   `dist\GenomeAtlas-android.apk` by `scripts\build-android-apk.ps1`.

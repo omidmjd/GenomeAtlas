@@ -3,10 +3,13 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\publish-pages.ps1
 #   powershell -ExecutionPolicy Bypass -File scripts\publish-pages.ps1 -SkipBuild
 #
-# GitHub Pages serves the repository at https://omidmjd.github.io/GenomeAtlas/
-# directly from the gh-pages branch (Settings -> Pages -> Deploy from a branch).
-# Every run commits the freshly exported frontend\out to gh-pages and pushes it;
-# main is never modified. Pass -SkipBuild to publish an existing export.
+# GitHub Pages serves the repository at https://omidmjd.github.io/GenomeAtlas/.
+# The default deployment path is the GitHub Actions workflow
+# (.github/workflows/deploy-pages.yml), which builds and deploys on every push to
+# main. This script is the branch-based fallback: when Pages is set to
+# Settings -> Pages -> Deploy from a branch -> gh-pages, every run commits the
+# freshly exported frontend\out to gh-pages and pushes it; main is never
+# modified. Pass -SkipBuild to publish an existing export.
 param(
   [string]$Remote = "origin",
   [string]$Branch = "gh-pages",
@@ -24,7 +27,7 @@ function Resolve-Tool {
   if (Test-Path -LiteralPath $Preferred) { return $Preferred }
   $cmd = Get-Command $Fallback -ErrorAction SilentlyContinue
   if ($cmd) { return $cmd.Source }
-  throw "Could not find $Fallback. Install it or keep the portable copy under .tools\\."
+  throw "Could not find $Fallback. Install it or keep the portable copy under .tools\."
 }
 
 $nodeDir = Join-Path $repo ".tools\node"
@@ -36,6 +39,26 @@ $git = Resolve-Tool -Preferred (Join-Path $repo ".tools\git\cmd\git.exe") -Fallb
 $gitRoot = Split-Path -Parent (Split-Path -Parent $git)
 $gitBin = Join-Path $gitRoot "mingw64\bin"
 if (Test-Path -LiteralPath $gitBin) { $env:Path = "$gitBin;$env:Path" }
+
+# Windows PowerShell 5.1 turns native stderr into terminating errors when it is
+# merged with 2>&1 and $ErrorActionPreference is Stop. Git writes normal progress
+# ("Preparing worktree", push status) to stderr, so run it with Continue and judge
+# success by the exit code only.
+function Invoke-Git {
+  param([string[]]$Arguments)
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    $output = & $git @Arguments 2>&1
+    $code = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $previous
+  }
+  return [pscustomobject]@{
+    ExitCode = $code
+    Output = @($output | ForEach-Object { "$_" })
+  }
+}
 
 if (-not $SkipBuild) {
   Write-Host "Building static export (base path $BasePath) ..."
@@ -63,11 +86,12 @@ if (-not (Test-Path -LiteralPath $noJekyll)) {
 Write-Host "Publishing $out to $Remote/$Branch ..."
 $remoteRef = "refs/remotes/$Remote/$Branch"
 $hasRemoteBranch = $false
-& $git -C $repo ls-remote --exit-code --heads $Remote $Branch *> $null
-if ($LASTEXITCODE -eq 0) {
+$probe = Invoke-Git @("-C", $repo, "ls-remote", "--exit-code", "--heads", $Remote, $Branch)
+if ($probe.ExitCode -eq 0) {
   $hasRemoteBranch = $true
-} elseif ($LASTEXITCODE -ne 2) {
-  throw "Could not query $Remote (git exit code $LASTEXITCODE). Check network access and GitHub credentials."
+} elseif ($probe.ExitCode -ne 2) {
+  $detail = ($probe.Output | Select-Object -Last 1)
+  throw "Could not query $Remote (git exit code $($probe.ExitCode)): $detail"
 }
 
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("GenomeAtlas-pages-" + [guid]::NewGuid().ToString("N"))
@@ -75,21 +99,22 @@ $worktreeAdded = $false
 $orphan = $null
 try {
   if ($hasRemoteBranch) {
-    & $git -C $repo fetch $Remote "+${Branch}:$remoteRef" 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Could not fetch $Remote/$Branch." }
-    & $git -C $repo worktree add --detach $tmp $remoteRef 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Could not create a temporary worktree." }
+    $res = Invoke-Git @("-C", $repo, "fetch", $Remote, "+${Branch}:$remoteRef")
+    if ($res.ExitCode -ne 0) { throw "Could not fetch ${Remote}/${Branch}: $($res.Output -join ' ')" }
+    $res = Invoke-Git @("-C", $repo, "worktree", "add", "--detach", $tmp, $remoteRef)
+    if ($res.ExitCode -ne 0) { throw "Could not create a temporary worktree: $($res.Output -join ' ')" }
     $worktreeAdded = $true
   } else {
-    & $git -C $repo worktree add --detach $tmp 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Could not create a temporary worktree." }
+    $res = Invoke-Git @("-C", $repo, "worktree", "add", "--detach", $tmp)
+    if ($res.ExitCode -ne 0) { throw "Could not create a temporary worktree: $($res.Output -join ' ')" }
     $worktreeAdded = $true
     Push-Location $tmp
     try {
       $orphan = "pages-" + [guid]::NewGuid().ToString("N")
-      & $git checkout --orphan $orphan 2>&1 | Out-Null
-      if ($LASTEXITCODE -ne 0) { throw "Could not create the orphan deployment branch." }
-      & $git rm -rf --cached . 2>&1 | Out-Null
+      $res = Invoke-Git @("checkout", "--orphan", $orphan)
+      if ($res.ExitCode -ne 0) { throw "Could not create the orphan deployment branch: $($res.Output -join ' ')" }
+      $res = Invoke-Git @("rm", "-rf", "--cached", ".")
+      if ($res.ExitCode -ne 0) { throw "Could not clear the orphan index: $($res.Output -join ' ')" }
     } finally {
       Pop-Location
     }
@@ -106,28 +131,35 @@ try {
   Get-ChildItem -LiteralPath $out -Force |
     Copy-Item -Destination $tmp -Recurse -Force
 
-  & $git -C $tmp add -A
-  if ($LASTEXITCODE -ne 0) { throw "Could not stage the static export." }
-  & $git -C $tmp diff --cached --quiet
-  $hasChanges = ($LASTEXITCODE -ne 0)
+  $res = Invoke-Git @("-C", $tmp, "add", "-A")
+  if ($res.ExitCode -ne 0) { throw "Could not stage the static export: $($res.Output -join ' ')" }
+  $res = Invoke-Git @("-C", $tmp, "diff", "--cached", "--quiet")
+  if ($res.ExitCode -eq 0) {
+    $hasChanges = $false
+  } elseif ($res.ExitCode -eq 1) {
+    $hasChanges = $true
+  } else {
+    throw "Could not inspect staged changes: $($res.Output -join ' ')"
+  }
   if ($hasChanges) {
-    & $git -C $tmp commit -q -m "Deploy static site to GitHub Pages"
-    if ($LASTEXITCODE -ne 0) { throw "Could not commit the static export." }
-    & $git -C $tmp push $Remote "HEAD:refs/heads/$Branch" 2>&1 | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "Could not push to $Remote/$Branch." }
+    $res = Invoke-Git @("-C", $tmp, "commit", "-q", "-m", "Deploy static site to GitHub Pages")
+    if ($res.ExitCode -ne 0) { throw "Could not commit the static export: $($res.Output -join ' ')" }
+    $res = Invoke-Git @("-C", $tmp, "push", $Remote, "HEAD:refs/heads/$Branch")
+    $res.Output | ForEach-Object { Write-Host $_ }
+    if ($res.ExitCode -ne 0) { throw "Could not push to $Remote/$Branch." }
     Write-Host "Published. GitHub Pages will redeploy from $Branch in a minute or two."
   } else {
     Write-Host "Nothing changed; $Remote/$Branch is already up to date."
   }
 } finally {
   if ($worktreeAdded) {
-    & $git -C $repo worktree remove --force $tmp *> $null
+    Invoke-Git @("-C", $repo, "worktree", "remove", "--force", $tmp) | Out-Null
   }
   if (Test-Path -LiteralPath $tmp) {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
   }
-  & $git -C $repo worktree prune *> $null
+  Invoke-Git @("-C", $repo, "worktree", "prune") | Out-Null
   if ($orphan) {
-    & $git -C $repo branch -D $orphan *> $null
+    Invoke-Git @("-C", $repo, "branch", "-D", $orphan) | Out-Null
   }
 }
