@@ -19,6 +19,9 @@ const nextConfig = {
   ...(isStaticExport
     ? {
         output: "export",
+        // Keep the static GitHub Pages export away from the `.next` production
+        // build used by the desktop launcher and local `npm start`.
+        distDir: ".next-static",
         trailingSlash: true,
         images: { unoptimized: true },
       }

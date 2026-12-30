@@ -10,31 +10,42 @@ automated refresh.
 > GenomeAtlas is a research/education knowledge platform, not a medical device. It does not
 > provide individual diagnoses.
 
-## Live demo (GitHub Pages)
+## Live site (GitHub Pages)
 
-A read-only snapshot of GenomeAtlas is published at
-**https://omidmjd.github.io/GenomeAtlas/** — no install or backend required.
+A read-only edition of GenomeAtlas is published at
+**https://omidmjd.github.io/GenomeAtlas/** — it opens in any modern browser on Windows,
+macOS, Linux, iPhone/iPad and Android, with no install or backend required. On phones, use
+the browser's **Add to Home Screen** option to keep it as a full-screen icon.
 
-- On every push to `main`, [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)
-  builds the Next.js frontend as a static export (`output: "export"`) and deploys it to GitHub
-  Pages under the `/GenomeAtlas` base path.
-- Instead of calling FastAPI, the exported site answers API requests from the bundled JSON snapshot
-  in [`frontend/public/api-snapshot/`](frontend/public/api-snapshot): 12 cached genes with their
-  ClinVar variant records, diseases, pathways, therapeutics and knowledge graphs, plus all 25
-  chromosomes, 289 diseases, 164 Reactome pathways and 126 ChEMBL drugs. Uncurated or unknown
-  entities show a friendly not-found message instead of failing.
-- Static mode is opt-in at build time only (`STATIC_EXPORT=1`, `NEXT_PUBLIC_STATIC_API=1`,
-  `NEXT_PUBLIC_BASE_PATH=/GenomeAtlas`). Local development and the desktop app keep using the live
-  FastAPI backend with no configuration changes.
+- [`scripts/publish-pages.ps1`](scripts/publish-pages.ps1) builds the Next.js frontend as a
+  static export (`STATIC_EXPORT=1`, `NEXT_PUBLIC_STATIC_API=1`,
+  `NEXT_PUBLIC_BASE_PATH=/GenomeAtlas`), commits the exported files to the `gh-pages` branch
+  and pushes it. GitHub Pages serves that branch at `/GenomeAtlas/`
+  (Settings → Pages → Deploy from a branch → `gh-pages` / `/ (root)`).
+- Instead of calling FastAPI, the exported site answers API requests from the bundled JSON
+  snapshot in [`frontend/public/api-snapshot/`](frontend/public/api-snapshot): 12 cached
+  genes with 1,307 linked ClinVar variant records, diseases, pathways, therapeutics and
+  knowledge graphs, plus all 25 chromosomes, 289 diseases, 164 Reactome pathways and 126
+  ChEMBL drugs. Genes outside that snapshot show a friendly not-found message instead of
+  failing.
+- Static mode is opt-in at build time only. Local development, the desktop app, and the
+  same-Wi-Fi phone/tablet setup keep using the live FastAPI backend with no configuration
+  changes.
 
-To refresh the published data, run the backend locally, warm the genes you want, regenerate the
-snapshot and commit it (pushing to `main` redeploys the site):
+The published site is a finite, read-only snapshot rather than the whole human genome. For
+live upstream lookups from anywhere, deploy the FastAPI backend and frontend to an always-on
+cloud host (or expose the PC through a private tunnel); see `docs/ARCHITECTURE.md`.
+
+To refresh the published data, run the backend locally, warm the genes you want, regenerate
+the snapshot, then rebuild and publish the static site:
 
 ```powershell
 # terminal 1, from backend\: live API on http://127.0.0.1:8000
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
 # terminal 2, from the repository root: refresh frontend\public\api-snapshot\
 backend\.venv\Scripts\python.exe scripts\build_static_snapshot.py
+# rebuild the static export and push it to the gh-pages branch
+powershell -ExecutionPolicy Bypass -File scripts\publish-pages.ps1
 ```
 
 ## Quick start (Windows)
@@ -131,7 +142,7 @@ How it works and what to know:
   (`backend\requirements-tools.txt`) to draw the QR code locally; the script installs it
   into the backend venv on first use.
 
-For a read-only demo accessible from anywhere (not just the same network), use the GitHub Pages
+For use from anywhere with no PC running (Wi-Fi, cellular data, any device), open the public
 site above. For live upstream lookups from anywhere, deploy the same frontend and backend to a
 cloud host or expose the PC through a private tunnel; see `docs/ARCHITECTURE.md`
 ("Same-origin API proxy and device access").
@@ -143,6 +154,10 @@ full-screen window — no Play Store, Google account or Android Studio needed. T
 native WebView shell (~340 KB) built on this PC from the sources in `android/`; it loads every
 page live from the GenomeAtlas server on the PC, so data, provenance and evidence labels are
 identical to the desktop app.
+
+To use the public website on Android with no PC, open
+`https://omidmjd.github.io/GenomeAtlas/` in Chrome and choose **⋮ → Add to Home screen**.
+The APK workflow below is for the live local server over the same Wi-Fi network.
 
 1. Start GenomeAtlas on the PC (double-click **GenomeAtlas** on the Desktop).
 2. Connect the Android phone to the **same Wi-Fi network** as the PC (or join the phone's
@@ -204,8 +219,11 @@ How it works and what to know:
 - `scripts/` — dev start helpers, desktop launcher (`GenomeAtlas.vbs`,
   `launch-genomeatlas.ps1`), `stop-genomeatlas.ps1`, `install-desktop.ps1`/`.bat`, QR poster
   helpers (`show-iphone-qr.ps1`, `show-android-qr.ps1`, `iphone_qr.py`), `build-android-apk.ps1`,
-  `build_static_snapshot.py` (refreshes the bundled snapshot from the local API) and icon assets.
-- `.github/workflows/deploy-pages.yml` — builds the static export and deploys it to GitHub Pages.
+  `build_static_snapshot.py` (refreshes the bundled snapshot from the local API),
+  `publish-pages.ps1` (rebuilds the static export and pushes it to the `gh-pages` branch used
+  by GitHub Pages) and icon assets.
+- `gh-pages` branch (remote) — generated static export served by GitHub Pages at
+  `https://omidmjd.github.io/GenomeAtlas/`; publish it with `scripts\publish-pages.ps1`.
 - `android/` — native Android WebView shell (`AndroidManifest.xml`,
   `src/com/genomeatlas/app/MainActivity.java`, resources); built into
   `dist\GenomeAtlas-android.apk` by `scripts\build-android-apk.ps1`.
