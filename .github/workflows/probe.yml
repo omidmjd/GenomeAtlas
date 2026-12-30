@@ -1,0 +1,11 @@
+name: Runner probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo hello from a GitHub-hosted runner
