@@ -10,6 +10,7 @@ import { LogoMark } from "./illustrations";
 const LINKS: Array<{ href: string; label: string; match: (p: string) => boolean }> = [
   { href: "/", label: "Dashboard", match: (p) => p === "/" },
   { href: "/workspaces", label: "Workspaces", match: (p) => p.startsWith("/workspaces") },
+  { href: "/cancer-genomics", label: "Cancer Genomics", match: (p) => p.startsWith("/cancer-genomics") },
   { href: "/chromosomes", label: "Chromosomes", match: (p) => p.startsWith("/chromosomes") },
   { href: "/diseases", label: "Diseases", match: (p) => p.startsWith("/diseases") },
   { href: "/pathways", label: "Pathways", match: (p) => p.startsWith("/pathways") },
