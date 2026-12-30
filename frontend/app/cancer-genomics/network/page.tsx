@@ -39,6 +39,9 @@ export default function ProstateCancerNetworkPage() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [activeTypes, setActiveTypes] = useState<string[]>(NODE_TYPES.map((item) => item.type));
+  const [activeKinds, setActiveKinds] = useState<string[]>([]);
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -101,6 +104,16 @@ export default function ProstateCancerNetworkPage() {
     };
   }, [graphs]);
 
+  const availableKinds = useMemo(() => [...new Set(graph.edges.map((edge) => edge.kind))].sort(), [graph.edges]);
+  const filteredGraph = useMemo(() => ({
+    ...graph,
+    nodes: graph.nodes.filter((node) => activeTypes.includes(node.type)),
+    edges: graph.edges.filter((edge) => (activeKinds.length === 0 || activeKinds.includes(edge.kind)) &&
+      activeTypes.includes(graph.nodes.find((node) => node.id === edge.source)?.type || "") &&
+      activeTypes.includes(graph.nodes.find((node) => node.id === edge.target)?.type || "")),
+  }), [graph, activeTypes, activeKinds]);
+  const selectedEdge = graph.edges.find((edge) => edge.id === selectedEdgeId) || null;
+
   function toggleGene(symbol: string) {
     setSelected((current) => current.includes(symbol) ? current.filter((item) => item !== symbol) : [...current, symbol]);
   }
@@ -154,9 +167,36 @@ export default function ProstateCancerNetworkPage() {
           <div><h2 className="font-bold text-slate-900 dark:text-white">Interactive molecular network</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Drag nodes to explore · scroll to zoom · hover edges for relationship labels · select a node to open its record</p></div>
           {loading ? <span className="chip"><Activity size={13} className="animate-pulse" /> Loading evidence…</span> : <span className="chip">{graphs.length} / {selected.length} gene networks loaded</span>}
         </div>
-        {loading && graphs.length === 0 ? <InlineLoading label="Retrieving ClinVar, Reactome and connected evidence…" /> : <GraphCanvas graph={graph} />}
+        {loading && graphs.length === 0 ? <InlineLoading label="Retrieving ClinVar, Reactome and connected evidence…" /> : <GraphCanvas graph={filteredGraph} />}
         {errors.length > 0 && <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-200"><div className="flex items-center gap-2 font-semibold"><AlertTriangle size={15} /> Some gene records could not be loaded</div><ul className="mt-2 list-disc space-y-1 pl-5">{errors.map((error) => <li key={error}>{error}</li>)}</ul></div>}
         {graph.warnings.length > 0 && <div className="mt-3 rounded-xl border border-slate-200 p-3 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300"><strong>Source warnings</strong><ul className="mt-1 list-disc space-y-1 pl-4">{graph.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul></div>}
+      </section>
+
+      <section className="card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><h2 className="font-bold text-slate-900 dark:text-white">Evidence filters</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Filter visible node classes and relationship categories without changing source records.</p></div>
+          <button type="button" className="btn-secondary" onClick={() => { setActiveTypes(NODE_TYPES.map((item) => item.type)); setActiveKinds([]); }}>Reset filters</button>
+        </div>
+        <div className="mt-4"><p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Node classes</p><div className="flex flex-wrap gap-2">{NODE_TYPES.map((item) => {
+          const active = activeTypes.includes(item.type);
+          return <button key={item.type} type="button" aria-pressed={active} onClick={() => setActiveTypes((current) => active ? current.filter((value) => value !== item.type) : [...current, item.type])} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${active ? "border-teal-500 bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-200" : "border-slate-200 text-slate-500 dark:border-slate-700"}`}>{item.label}</button>;
+        })}</div></div>
+        <div className="mt-4"><p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Relationship categories</p><div className="flex flex-wrap gap-2">
+          <button type="button" aria-pressed={activeKinds.length === 0} onClick={() => setActiveKinds([])} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${activeKinds.length === 0 ? "border-teal-500 bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-200" : "border-slate-200 text-slate-500 dark:border-slate-700"}`}>All categories</button>
+          {availableKinds.map((kind) => { const active = activeKinds.includes(kind); return <button key={kind} type="button" aria-pressed={active} onClick={() => setActiveKinds((current) => active ? current.filter((value) => value !== kind) : [...current, kind])} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${active ? "border-teal-500 bg-teal-50 text-teal-800 dark:bg-teal-950/50 dark:text-teal-200" : "border-slate-200 text-slate-500 dark:border-slate-700"}`}>{kind}</button>; })}
+        </div></div>
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Showing {filteredGraph.nodes.length} of {graph.nodes.length} nodes and {filteredGraph.edges.length} of {graph.edges.length} relationships.</p>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="font-bold text-slate-900 dark:text-white">Relationship evidence</h2>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Select a relationship to inspect the evidence context supplied by its source service.</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">{filteredGraph.edges.map((edge) => <button key={edge.id} type="button" onClick={() => setSelectedEdgeId(edge.id)} className={`rounded-xl border p-3 text-left ${selectedEdgeId === edge.id ? "border-teal-500 bg-teal-50/70 dark:bg-teal-950/30" : "border-slate-200 hover:border-teal-300 dark:border-slate-700"}`}>
+          <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{graph.nodes.find((node) => node.id === edge.source)?.label || edge.source} → {graph.nodes.find((node) => node.id === edge.target)?.label || edge.target}</span>
+          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{edge.label} · {edge.kind}</span>
+        </button>)}</div>
+        {selectedEdge && <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50/50 p-4 text-sm dark:border-teal-900 dark:bg-teal-950/20"><h3 className="font-semibold text-slate-900 dark:text-white">Selected relationship</h3><p className="mt-1 text-slate-700 dark:text-slate-200">{selectedEdge.label} ({selectedEdge.kind})</p>{typeof selectedEdge.evidence === "string" && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">Evidence context: {selectedEdge.evidence}</p>}<p className="mt-2 text-xs text-slate-500 dark:text-slate-400">This description is supplied by the source service; it is not an independently assigned evidence grade.</p></div>}
+        {filteredGraph.edges.length === 0 && <p className="mt-3 text-sm text-slate-500">No relationships match the current filters.</p>}
       </section>
 
       <section className="card p-5">
