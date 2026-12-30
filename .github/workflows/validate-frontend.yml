@@ -38,6 +38,10 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Type-check frontend
+        working-directory: frontend
+        run: npx tsc --noEmit
+
       - name: Build GitHub Pages export
         working-directory: frontend
         env:
