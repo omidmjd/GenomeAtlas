@@ -17,6 +17,7 @@ import {
 const researchLinks = [
   { title: "Genome & chromosomes", description: "Explore GRCh38 chromosomes, cytobands and RefSeq gene models.", href: "/chromosomes", icon: Dna },
   { title: "Gene and variant discovery", description: "Investigate gene records, transcripts and ClinVar variant evidence.", href: "/search?q=BRCA1", icon: FileSearch },
+  { title: "Prostate cancer genomics", description: "Explore selected DNA-repair, tumour-suppressor and mismatch-repair genes.", href: "/cancer-genomics", icon: Dna },
   { title: "Pathways and networks", description: "Follow gene relationships through Reactome pathways and knowledge graphs.", href: "/pathways", icon: Network },
 ];
 
