@@ -31,3 +31,5 @@ data/
 .android-build/
 android/genomeatlas-dev.keystore
 frontend/public/downloads/*.apk
+# ...except the released installer served by the /android page (incl. GitHub Pages)
+!frontend/public/downloads/GenomeAtlas-android.apk

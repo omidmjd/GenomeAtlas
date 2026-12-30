@@ -1,16 +1,7 @@
-export class ApiError extends Error {
-  status: number;
-  code?: string;
-  body?: unknown;
+import { ApiError, errorMessage } from "./api-error";
+import { staticApiFetch } from "./static-api";
 
-  constructor(message: string, status: number, code?: string, body?: unknown) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.code = code;
-    this.body = body;
-  }
-}
+export { ApiError, errorMessage };
 
 // Same-origin by default: the browser calls /api/v1 on the Next.js server, which
 // proxies /api/* to the FastAPI backend (see next.config.mjs). This keeps the app
@@ -18,6 +9,11 @@ export class ApiError extends Error {
 // point at the phone itself. Set NEXT_PUBLIC_API_URL only to call a different,
 // publicly reachable API origin directly.
 export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "/api/v1").replace(/\/+$/, "");
+
+// The GitHub Pages build has no FastAPI backend. When built with
+// NEXT_PUBLIC_STATIC_API=1 the requests are answered from the bundled JSON
+// snapshot in public/api-snapshot/ instead (see lib/static-api.ts).
+export const STATIC_API_MODE = process.env.NEXT_PUBLIC_STATIC_API === "1";
 
 function buildRequestUrl(
   path: string,
@@ -43,6 +39,9 @@ export async function apiFetch<T>(
     signal?: AbortSignal;
   }
 ): Promise<T> {
+  if (STATIC_API_MODE) {
+    return (await staticApiFetch(path, options?.params, options?.signal)) as T;
+  }
   const requestUrl = buildRequestUrl(path, options?.params);
   let response: Response;
   try {
@@ -73,10 +72,4 @@ export async function apiFetch<T>(
     );
   }
   return (await response.json()) as T;
-}
-
-export function errorMessage(err: unknown): string {
-  if (err instanceof ApiError) return err.message;
-  if (err instanceof Error) return err.message;
-  return "Unexpected error";
 }

@@ -13,8 +13,9 @@ import {
 } from "lucide-react";
 import { PageHeader } from "../../components/PageHeader";
 import { Disclaimer } from "../../components/States";
+import { withBasePath } from "../../lib/base-path";
 
-const APK_URL = "/downloads/GenomeAtlas-android.apk";
+const APK_URL = withBasePath("/downloads/GenomeAtlas-android.apk");
 const APK_SIZE = "~340 KB";
 
 function PhoneArt() {

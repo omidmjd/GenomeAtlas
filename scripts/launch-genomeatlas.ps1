@@ -161,9 +161,18 @@ try {
     if (-not (Test-Path -LiteralPath $buildId)) {
       Write-Log "No production build found - building frontend (first launch only)"
       $buildLog = Join-Path $logDir "frontend-build.log"
-      & $node $nextBin build *> $buildLog
-      if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $buildId)) {
-        throw "Frontend build failed. See $buildLog"
+      $buildErrLog = Join-Path $logDir "frontend-build.err.log"
+      # Do not invoke node directly with *> here: Windows PowerShell 5.1 turns
+      # any stderr line into a terminating NativeCommandError when
+      # $ErrorActionPreference is Stop, which aborted the build silently.
+      $buildProc = Start-Process -FilePath $node `
+        -ArgumentList "`"$nextBin`"", "build" `
+        -WorkingDirectory $frontendDir -WindowStyle Hidden -Wait -PassThru `
+        -RedirectStandardOutput $buildLog `
+        -RedirectStandardError $buildErrLog
+      if ($buildProc.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $buildId)) {
+        Write-Log "Frontend build failed (exit code $($buildProc.ExitCode)). See $buildErrLog"
+        throw "Frontend build failed (exit code $($buildProc.ExitCode)). See $logDir\frontend-build.err.log"
       }
       Write-Log "Frontend build complete"
     }
@@ -202,6 +211,8 @@ try {
   Write-Log "Launch complete"
 } catch {
   $msg = $_.Exception.Message
+  if (-not $msg) { $msg = ($_ | Out-String).Trim() }
+  if (-not $msg) { $msg = "Unknown launcher error" }
   Write-Log "ERROR: $msg"
   try {
     $ws = New-Object -ComObject WScript.Shell
