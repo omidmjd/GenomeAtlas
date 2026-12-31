@@ -15,9 +15,13 @@ New-Item -ItemType Directory -Force -Path $smokeDir | Out-Null
 $dbPath = (Join-Path $smokeDir "smoke.db").Replace("\", "/")
 $seedPath = Join-Path $repoRoot "backend\dist\genomeatlas-seed.db"
 if (-not (Test-Path $seedPath)) { throw "Offline HGNC seed database is missing: $seedPath" }
-Copy-Item $seedPath $dbPath -Force
+$python = (Get-Command python -ErrorAction Stop).Source
+& $python -c "import sqlite3,sys; sqlite3.connect(sys.argv[1]).close()" $dbPath
+if ($LASTEXITCODE -ne 0) { throw "Could not create the legacy SQLite database for the migration test." }
 $oldDatabaseUrl = $env:DATABASE_URL
+$oldSeedPath = $env:HGNC_SEED_DATABASE_PATH
 $env:DATABASE_URL = "sqlite:///$dbPath"
+$env:HGNC_SEED_DATABASE_PATH = $seedPath
 $stdout = Join-Path $smokeDir "backend.stdout.log"
 $stderr = Join-Path $smokeDir "backend.stderr.log"
 $process = $null
@@ -41,10 +45,14 @@ try {
   }
   if (-not (Test-Path $dbPath)) { throw "SQLite database file was not created at $dbPath" }
   $catalog = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/v1/catalog/status" -TimeoutSec 10
-  if ([int]$catalog.record_count -lt 10000) { throw "Offline HGNC seed catalog is incomplete: $($catalog.record_count) records." }
-  Write-Host "Frozen backend smoke test passed: API healthy, SQLite writable, and $($catalog.record_count) HGNC records available offline." -ForegroundColor Green
+  if ([int]$catalog.record_count -lt 10000) { throw "Offline HGNC seed catalog migration is incomplete: $($catalog.record_count) records." }
+  $genes = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/v1/catalog/genes?limit=1" -TimeoutSec 10
+  if (@($genes.genes).Count -lt 1) { throw "HGNC catalog endpoint returned no gene records after migration." }
+  Write-Host "Frozen backend migration smoke test passed: legacy SQLite upgraded safely and $($catalog.record_count) HGNC records are searchable offline." -ForegroundColor Green
 } finally {
   if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -Force }
   if ($null -eq $oldDatabaseUrl) { Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue }
   else { $env:DATABASE_URL = $oldDatabaseUrl }
+  if ($null -eq $oldSeedPath) { Remove-Item Env:HGNC_SEED_DATABASE_PATH -ErrorAction SilentlyContinue }
+  else { $env:HGNC_SEED_DATABASE_PATH = $oldSeedPath }
 }
