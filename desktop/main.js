@@ -71,6 +71,13 @@ async function startBackend() {
   const dataDir = path.join(app.getPath("userData"), "data");
   fs.mkdirSync(dataDir, { recursive: true });
   const dbPath = path.join(dataDir, "genomeatlas.db").replace(/\\/g, "/");
+  const seedPath = app.isPackaged
+    ? path.join(process.resourcesPath, "backend", "genomeatlas-seed.db")
+    : path.join(__dirname, "..", "backend", "dist", "genomeatlas-seed.db");
+  if (!fs.existsSync(dbPath)) {
+    if (!fs.existsSync(seedPath)) throw new Error("The offline HGNC seed database is missing.");
+    fs.copyFileSync(seedPath, dbPath);
+  }
   const env = {
     ...process.env,
     DATABASE_URL: `sqlite:///${dbPath}`,
