@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 type Props = {
   symbol: string;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
   title?: string;
 };
 
