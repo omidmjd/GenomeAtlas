@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sqlite3
 import sys
 import time
 from datetime import datetime, timezone
@@ -24,10 +25,17 @@ CATALOGUE = ROOT / "frontend" / "data" / "infertility-genes.ts"
 OUTPUT = ROOT / "frontend" / "public" / "api-snapshot" / "offline_knowledge_graph.json"
 
 
-def load_symbols() -> list[str]:
-    source = CATALOGUE.read_text(encoding="utf-8")
-    symbols = re.findall(r'"symbol"\s*:\s*"([A-Z0-9-]+)"', source)
-    return list(dict.fromkeys(symbols))
+def load_symbols(scope: str, db_path: Path) -> list[str]:
+    if scope == "infertility":
+        source = CATALOGUE.read_text(encoding="utf-8")
+        symbols = re.findall(r'"symbol"\s*:\s*"([A-Z0-9-]+)"', source)
+        return list(dict.fromkeys(symbols))
+
+    if not db_path.is_file():
+        raise FileNotFoundError(f"SQLite database not found at {db_path}. Run the local GenomeAtlas backend first.")
+    with sqlite3.connect(db_path) as connection:
+        rows = connection.execute("SELECT DISTINCT symbol FROM genes WHERE symbol IS NOT NULL AND symbol != '' ORDER BY symbol").fetchall()
+    return [row[0] for row in rows]
 
 
 def merge_graphs(graphs: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -50,14 +58,24 @@ def merge_graphs(graphs: list[dict]) -> tuple[list[dict], list[dict]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api", default="http://127.0.0.1:8000/api/v1")
-    parser.add_argument("--pause", type=float, default=0.25)
+    parser.add_argument("--pause", type=float, default=0.1)
+    parser.add_argument("--scope", choices=("infertility", "all-cached"), default="infertility",
+                        help="curated male-infertility genes or every gene already cached in SQLite")
+    parser.add_argument("--db", type=Path, default=ROOT / "backend" / "data" / "genomeatlas.db",
+                        help="SQLite database path used by --scope all-cached")
+    parser.add_argument("--refresh", action="store_true",
+                        help="refresh upstream sources; without this flag, use cached/local API data")
     parser.add_argument("--no-refresh", action="store_true",
-                        help="use cached backend data only; do not force upstream refresh")
+                        help="compatibility alias that explicitly disables upstream refresh")
     parser.add_argument("--no-build-snapshot", action="store_true",
                         help="do not run build_static_snapshot.py after graph creation")
     args = parser.parse_args()
 
-    symbols = load_symbols()
+    try:
+        symbols = load_symbols(args.scope, args.db)
+    except (OSError, sqlite3.Error) as exc:
+        print(f"Could not load gene symbols: {exc}", file=sys.stderr)
+        return 2
     if not symbols:
         print(f"No gene symbols found in {CATALOGUE}", file=sys.stderr)
         return 2
@@ -65,13 +83,13 @@ def main() -> int:
     graphs: list[dict] = []
     failures: list[dict] = []
     provenance: list[dict] = []
-    params = {"refresh": "false" if args.no_refresh else "true"}
+    params = {"refresh": "true" if args.refresh and not args.no_refresh else "false"}
 
     with httpx.Client(base_url=args.api.rstrip("/"), timeout=120,
                       follow_redirects=True) as client:
         health = client.get("/health")
         health.raise_for_status()
-        print(f"Backend available. Processing {len(symbols)} catalogue genes.", flush=True)
+        print(f"Backend available. Processing {len(symbols)} genes (scope={args.scope}).", flush=True)
 
         for index, symbol in enumerate(symbols, 1):
             encoded = quote(symbol, safe="")
