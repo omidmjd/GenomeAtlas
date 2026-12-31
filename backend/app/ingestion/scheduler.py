@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -9,6 +10,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from ..config import get_settings
 from ..database import SessionLocal
 from ..services.genes import refresh_stale_genes
+from ..services.reference_catalog import refresh_hgnc_catalog
 from ..utils import log_refresh
 from .reference import refresh_chromosome_genes, refresh_chromosomes
 
@@ -31,7 +33,8 @@ async def _weekly_reference_refresh() -> None:
         try:
             await refresh_chromosomes(db)
             await refresh_chromosome_genes(db)
-            log_refresh(db, "scheduled_reference_refresh", "Ensembl + UCSC", "success", "Weekly reference refresh completed", None, None)
+            await asyncio.to_thread(refresh_hgnc_catalog)
+            log_refresh(db, "scheduled_reference_refresh", "Ensembl + UCSC", "success", "Weekly Ensembl/UCSC reference + HGNC gene catalog refresh completed", None, None)
         except Exception as exc:  # noqa: BLE001
             logger.exception("Scheduled reference refresh failed")
             log_refresh(db, "scheduled_reference_refresh", "Ensembl + UCSC", "error", str(exc), None, None)
