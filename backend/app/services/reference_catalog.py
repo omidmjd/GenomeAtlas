@@ -84,39 +84,59 @@ def merge_hgnc_seed(seed_path: str | Path) -> dict[str, Any]:
     if not seed.is_file():
         raise FileNotFoundError(f"Bundled HGNC seed database is missing: {seed}")
 
-    with engine.begin() as connection:
-        connection.execute(text(CREATE_TABLE))
+    # Use the underlying sqlite3 connection with explicit transaction boundaries.
+    # SQLite cannot DETACH an attached database while the connection still has
+    # an active transaction; SQLAlchemy's begin() context kept that transaction
+    # open through the finally block and caused startup to fail on Windows.
+    raw = engine.raw_connection()
+    cursor = raw.cursor()
+    attached = False
+    try:
+        cursor.execute("ATTACH DATABASE ? AS hgnc_seed", (str(seed.resolve()),))
+        attached = True
+        cursor.execute(CREATE_TABLE)
         for statement in CREATE_INDEXES:
-            connection.execute(text(statement))
-        connection.execute(text(CREATE_METADATA))
-        connection.exec_driver_sql("ATTACH DATABASE ? AS hgnc_seed", (str(seed.resolve()),))
-        try:
-            connection.execute(text("""
-                INSERT OR REPLACE INTO reference_genes (
-                    hgnc_id, symbol, name, status, locus_type, chromosome, location,
-                    ensembl_gene_id, entrez_id, uniprot_ids, refseq_accession,
-                    alias_symbol, prev_symbol, source, retrieved_at
-                )
-                SELECT hgnc_id, symbol, name, status, locus_type, chromosome, location,
-                       ensembl_gene_id, entrez_id, uniprot_ids, refseq_accession,
-                       alias_symbol, prev_symbol, source, retrieved_at
-                FROM hgnc_seed.reference_genes
-            """))
-            connection.execute(text("""
-                INSERT INTO reference_catalog_metadata(source, record_count, retrieved_at, source_url)
-                SELECT source, record_count, retrieved_at, source_url
-                FROM hgnc_seed.reference_catalog_metadata
-                WHERE source = 'HGNC'
-                ON CONFLICT(source) DO UPDATE SET
-                    record_count=excluded.record_count,
-                    retrieved_at=excluded.retrieved_at,
-                    source_url=excluded.source_url
-            """))
-            count = int(connection.execute(text(
-                "SELECT COUNT(*) FROM reference_genes"
-            )).scalar_one())
-        finally:
-            connection.exec_driver_sql("DETACH DATABASE hgnc_seed")
+            cursor.execute(statement)
+        cursor.execute(CREATE_METADATA)
+        cursor.execute("""
+            INSERT OR REPLACE INTO reference_genes (
+                hgnc_id, symbol, name, status, locus_type, chromosome, location,
+                ensembl_gene_id, entrez_id, uniprot_ids, refseq_accession,
+                alias_symbol, prev_symbol, source, retrieved_at
+            )
+            SELECT hgnc_id, symbol, name, status, locus_type, chromosome, location,
+                   ensembl_gene_id, entrez_id, uniprot_ids, refseq_accession,
+                   alias_symbol, prev_symbol, source, retrieved_at
+            FROM hgnc_seed.reference_genes
+        """)
+        cursor.execute("""
+            INSERT INTO reference_catalog_metadata(source, record_count, retrieved_at, source_url)
+            SELECT source, record_count, retrieved_at, source_url
+            FROM hgnc_seed.reference_catalog_metadata
+            WHERE source = 'HGNC'
+            ON CONFLICT(source) DO UPDATE SET
+                record_count=excluded.record_count,
+                retrieved_at=excluded.retrieved_at,
+                source_url=excluded.source_url
+        """)
+        cursor.execute("SELECT COUNT(*) FROM reference_genes")
+        count = int(cursor.fetchone()[0])
+        raw.commit()
+        cursor.execute("DETACH DATABASE hgnc_seed")
+        attached = False
+        raw.commit()
+    except Exception:
+        raw.rollback()
+        if attached:
+            try:
+                cursor.execute("DETACH DATABASE hgnc_seed")
+                raw.commit()
+            except Exception:
+                raw.rollback()
+        raise
+    finally:
+        cursor.close()
+        raw.close()
 
     if count < 10000:
         raise RuntimeError(f"HGNC seed merge is incomplete: only {count} records are available.")
