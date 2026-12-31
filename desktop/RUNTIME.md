@@ -14,10 +14,15 @@ The `dist:win` script:
 2. Exports the frontend with `STATIC_EXPORT=1` and `NEXT_PUBLIC_STATIC_API=0`,
    so the desktop build uses the local FastAPI service rather than the GitHub
    Pages JSON snapshot.
-3. Builds the FastAPI service with PyInstaller.
-4. Generates the Windows icon, validates all installer payloads, and invokes
+3. Downloads the current official HGNC complete set and creates a distributable
+   SQLite seed database, then builds the FastAPI service with PyInstaller.
+4. Smoke-tests the frozen API against the seed database, including the local
+   health endpoint and HGNC catalog record count.
+5. Generates the Windows icon, validates all installer payloads, and invokes
    electron-builder/NSIS.
 
+On first launch, Electron copies the bundled HGNC seed into the user data directory
+only if no local database exists. Existing user databases are never overwritten.
 The Electron main process launches the API on an available loopback port, waits
 for a successful `/api/v1/health` response, and proxies same-origin `/api/*`
 requests. SQLite is written to
@@ -40,7 +45,7 @@ A release is not considered verified until:
 - Windows CI builds the x64 NSIS installer.
 - The installer is installed and launched on a clean Windows 10/11 machine.
 - The local API health endpoint responds and SQLite records persist after restart.
-- The app opens and local catalog searches work with network access disabled.
+- The app opens and local catalog searches work with network access disabled, using the preloaded HGNC seed.
 - An online HGNC refresh completes and reports its source and retrieval timestamp.
 - At least one gene detail/graph workflow is refreshed online and then re-opened
   successfully offline.
