@@ -160,13 +160,11 @@ export default function Dashboard() {
             <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
               <span className="mr-1 font-medium">Try:</span>
               {POPULAR.map((p) => (
-                <Link
+                <GeneLink
                   key={p.symbol}
-                  href={`/genes/${p.symbol}`}
+                  symbol={p.symbol}
                   className="rounded-full border border-slate-200/80 bg-white/70 px-2.5 py-1 font-semibold text-slate-600 transition hover:border-teal-300 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-teal-700 dark:hover:text-teal-300"
-                >
-                  {p.symbol}
-                </Link>
+                />
               ))}
               <Link
                 href="/search?q=breast%20cancer"
@@ -180,9 +178,9 @@ export default function Dashboard() {
               <Link href="/chromosomes" className="btn-secondary">
                 <Layers size={16} /> Explore chromosomes
               </Link>
-              <Link href="/genes/BRCA1" className="btn-secondary">
+              <GeneLink symbol="BRCA1" className="btn-secondary">
                 <Dna size={16} /> Open a gene page
-              </Link>
+              </GeneLink>
               <Link href="/therapeutics" className="btn-secondary">
                 <Pill size={16} /> Browse therapeutics
               </Link>
