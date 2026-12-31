@@ -1,13 +1,15 @@
 {
   "name": "genomeatlas-desktop",
   "version": "1.0.0",
-  "description": "GenomeAtlas offline desktop application",
+  "description": "GenomicsAtlas offline desktop application",
   "main": "main.js",
   "author": "GenomeAtlas",
   "license": "UNLICENSED",
   "scripts": {
     "build:icon": "node scripts/create-icon.js",
-    "dist:win": "npm run build:icon && electron-builder --win nsis"
+    "build:backend": "powershell -ExecutionPolicy Bypass -File build-backend.ps1",
+    "check:inputs": "node scripts/check-package-inputs.js",
+    "dist:win": "npm run build:backend && npm run build:icon && npm run check:inputs && electron-builder --win nsis"
   },
   "devDependencies": {
     "electron": "^35.1.5",
@@ -27,13 +29,22 @@
       "main.js",
       "site/**/*",
       "assets/icon.ico",
-      "package.json"
+      "package.json",
+      "scripts/check-package-inputs.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/genomeatlas-api.exe",
+        "to": "backend/genomeatlas-api.exe"
+      }
     ],
     "win": {
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "assets/icon.ico",
