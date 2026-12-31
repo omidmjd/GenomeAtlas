@@ -34,6 +34,7 @@ import {
   VariantGlyph,
 } from "../components/illustrations";
 import { Disclaimer } from "../components/States";
+import { GeneLink } from "../components/GeneLink";
 
 const JOURNEY = [
   {
@@ -300,13 +301,11 @@ export default function Dashboard() {
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {POPULAR.map((g) => (
-            <Link key={g.symbol} href={`/genes/${g.symbol}`} className="card card-hover group flex flex-col items-center px-4 py-6 text-center">
+            <article key={g.symbol} className="card card-hover group flex flex-col items-center px-4 py-6 text-center">
               <ChromosomeGlyph tone={g.tone} className="h-24 w-auto transition-transform duration-300 group-hover:scale-105" />
-              <span className="mt-3 text-lg font-bold tracking-tight text-slate-900 group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
-                {g.symbol}
-              </span>
+              <GeneLink symbol={g.symbol} className="mt-3 text-lg font-bold tracking-tight text-slate-900 hover:text-teal-700 hover:underline dark:text-white dark:hover:text-teal-300" />
               <span className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{g.label}</span>
-            </Link>
+            </article>
           ))}
         </div>
       </section>
@@ -320,12 +319,12 @@ export default function Dashboard() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {stats.data.recent.genes.slice(0, 8).map((g: Record<string, unknown>) => (
-              <Link key={String(g.id)} href={String(g.href || `/genes/${g.id}`)} className="card card-hover flex items-start gap-3 p-4">
+              <article key={String(g.id)} className="card card-hover flex items-start gap-3 p-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-md shadow-teal-600/20">
                   <Dna size={19} />
                 </span>
                 <div className="min-w-0">
-                  <div className="font-bold text-slate-900 group-hover:text-teal-700 dark:text-white">{String(g.symbol || g.id)}</div>
+                  <GeneLink symbol={String(g.symbol || g.id)} className="font-bold text-slate-900 hover:text-teal-700 hover:underline dark:text-white" />
                   <p className="line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     {g.name ? String(g.name) : "Human gene"}
                   </p>
@@ -333,7 +332,7 @@ export default function Dashboard() {
                     <p className="mt-1 text-[11px] font-medium text-teal-700 dark:text-teal-300">Chromosome {String(g.chromosome)}</p>
                   ) : null}
                 </div>
-              </Link>
+              </article>
             ))}
           </div>
         </section>
