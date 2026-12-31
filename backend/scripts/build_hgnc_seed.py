@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 
@@ -12,6 +13,8 @@ def main() -> None:
     args = parser.parse_args()
 
     output = Path(args.output).resolve()
+    backend_root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(backend_root))
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
         output.unlink()
