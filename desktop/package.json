@@ -9,7 +9,8 @@
     "build:icon": "node scripts/create-icon.js",
     "build:backend": "powershell -ExecutionPolicy Bypass -File build-backend.ps1",
     "check:inputs": "node scripts/check-package-inputs.js",
-    "dist:win": "npm run build:backend && npm run build:icon && npm run check:inputs && electron-builder --win nsis"
+    "dist:win": "npm run build:frontend && npm run build:backend && npm run build:icon && npm run check:inputs && electron-builder --win nsis",
+    "build:frontend": "powershell -ExecutionPolicy Bypass -File build-frontend.ps1"
   },
   "devDependencies": {
     "electron": "^35.1.5",
