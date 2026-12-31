@@ -20,6 +20,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { ApprovalBadge } from "../../components/EvidenceBadge";
 import { Disclaimer, EmptyState, ErrorState } from "../../components/States";
 import { DrugGlyph, TherapeuticsArt } from "../../components/illustrations";
+import { GeneLink } from "../../components/GeneLink";
 
 interface TherapeuticListItem {
   chembl_id: string;
@@ -248,13 +249,13 @@ export default function TherapeuticsPage() {
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {(d.genes || []).slice(0, 4).map((g) => (
-                      <Link
+                      <GeneLink
                         key={g.id}
-                        href={g.href || `/genes/${encodeURIComponent(g.symbol)}`}
+                        symbol={g.symbol}
                         className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 ring-1 ring-inset ring-teal-200/80 transition hover:bg-teal-100 dark:bg-teal-950/50 dark:text-teal-300 dark:ring-teal-900"
                       >
                         <Dna size={10} /> {g.symbol}
-                      </Link>
+                      </GeneLink>
                     ))}
                     {(d.genes || []).length > 4 ? (
                       <span className="text-[11px] text-slate-400">+{(d.genes || []).length - 4}</span>
