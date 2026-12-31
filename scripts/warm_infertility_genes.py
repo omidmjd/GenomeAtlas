@@ -25,7 +25,7 @@ BACKEND = ROOT / "backend"
 def load_symbols() -> list[str]:
     source = CATALOG.read_text(encoding="utf-8")
     match = re.search(
-        r"INFERTILITY_GENES\\s*:\\s*InfertilityGene\\[\\]\\s*=\\s*(\\[.*?\\])\\s*;",
+        r"INFERTILITY_GENES\s*:\s*InfertilityGene\[\]\s*=\s*(\[.*?\])\s*;",
         source,
         re.S,
     )
@@ -62,22 +62,22 @@ def main() -> int:
     if result.stderr:
         print(result.stderr, end="", file=sys.stderr)
     if result.returncode:
-        print("\\nWarm-up command failed.", file=sys.stderr)
+        print("\nWarm-up command failed.", file=sys.stderr)
         return result.returncode
     try:
         summary = json.loads(result.stdout)
     except json.JSONDecodeError:
-        print("\\nCould not parse the ingestion report; refusing to mark this refresh as successful.", file=sys.stderr)
+        print("\nCould not parse the ingestion report; refusing to mark this refresh as successful.", file=sys.stderr)
         return 2
     failures = [item for item in summary.get("warm_genes", []) if item.get("error")]
     if failures:
-        print(f"\\n{len(failures)} of {len(symbols)} symbols did not resolve:", file=sys.stderr)
+        print(f"\n{len(failures)} of {len(symbols)} symbols did not resolve:", file=sys.stderr)
         for item in failures:
             print(f"  {item.get('identifier')}: {item.get('error')}", file=sys.stderr)
         return 2
-    print("\\nAll catalogue symbols resolved. Next, start FastAPI and rebuild the Pages snapshot:")
-    print("  backend\\\\.venv\\\\Scripts\\\\python.exe -m uvicorn app.main:app --port 8000")
-    print("  backend\\\\.venv\\\\Scripts\\\\python.exe scripts\\\\build_static_snapshot.py")
+    print("\nAll catalogue symbols resolved. Next, start FastAPI and rebuild the Pages snapshot:")
+    print("  backend\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --port 8000")
+    print("  backend\\.venv\\Scripts\\python.exe scripts\\build_static_snapshot.py")
     return 0
 
 
