@@ -38,6 +38,10 @@
       {
         "from": "../backend/dist/genomeatlas-api.exe",
         "to": "backend/genomeatlas-api.exe"
+      },
+      {
+        "from": "../backend/dist/genomeatlas-seed.db",
+        "to": "backend/genomeatlas-seed.db"
       }
     ],
     "win": {
