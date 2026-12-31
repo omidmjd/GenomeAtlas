@@ -118,6 +118,23 @@ function startLocalSite() {
         proxyApi(req, res);
         return;
       }
+      // Static export only prerenders known genes. Redirect all gene detail
+      // URLs to the generic page, which resolves any human gene via local API.
+      let requestedUrl;
+      try { requestedUrl = new URL(req.url, "http://localhost"); }
+      catch { res.writeHead(400).end("Bad request"); return; }
+      const geneRoute = requestedUrl.pathname.match(/^\\/genes\\/([^/]+)\\/?$/i);
+      if (geneRoute) {
+        let identifier;
+        try { identifier = decodeURIComponent(geneRoute[1]); }
+        catch { res.writeHead(400).end("Bad gene identifier"); return; }
+        res.writeHead(302, {
+          Location: `/gene/?identifier=${encodeURIComponent(identifier)}`,
+          "Cache-Control": "no-store",
+        });
+        res.end();
+        return;
+      }
       let pathname;
       try { pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname); }
       catch { res.writeHead(400).end("Bad request"); return; }
