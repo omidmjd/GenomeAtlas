@@ -17,6 +17,7 @@ try {
   & npm ci
   if ($LASTEXITCODE -ne 0) { throw "Frontend dependency installation failed." }
   $env:STATIC_EXPORT = "1"
+  Remove-Item Env:NEXT_PUBLIC_STATIC_API -ErrorAction SilentlyContinue
   # Keep static HTML export, but do NOT enable NEXT_PUBLIC_STATIC_API.
   # Electron serves this export locally and proxies /api/* to the bundled FastAPI
   # process. Forcing static API mode here made uncached HGNC genes fail to open.
