@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -16,6 +17,7 @@ from .config import get_settings
 from .database import init_db
 from .ingestion.scheduler import start_scheduler, stop_scheduler
 from .services.errors import BadRequestError, NotFoundError, UpstreamUnavailableError
+from .services.reference_catalog import merge_hgnc_seed
 from .services.sources.http import SourceError
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s - %(message)s")
@@ -31,6 +33,10 @@ def _error(status_code: int, code: str, message: str, **extra) -> JSONResponse:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    seed_path = os.getenv("HGNC_SEED_DATABASE_PATH")
+    if seed_path:
+        seed_status = merge_hgnc_seed(seed_path)
+        logger.info("Offline HGNC catalog ready: %s records", seed_status["record_count"])
     scheduler = start_scheduler()
     if scheduler is not None:
         app.state.scheduler = scheduler
