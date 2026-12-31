@@ -22,6 +22,7 @@ import type { SearchResponse } from "../../lib/types";
 import { PageHeader } from "../../components/PageHeader";
 import { EmptyState, ErrorState, LoadingState } from "../../components/States";
 import { SearchArt, SearchGlyph } from "../../components/illustrations";
+import { GeneLink } from "../../components/GeneLink";
 
 const SUGGESTIONS: Array<{ q: string; label: string; href?: string }> = [
   { q: "BRCA1", label: "BRCA1" },
@@ -229,15 +230,15 @@ function SearchContent() {
               <div className="grid gap-3 sm:grid-cols-2">
                 {genes.map((g) => {
                   const symbol = String(g.symbol || "");
-                  const href = String(g.href || `/genes/${encodeURIComponent(symbol)}`);
+                  
                   return (
-                    <Link key={String(g.ensembl_id || symbol)} href={href} className="card card-hover group flex items-start gap-3 p-4">
+                    <article key={String(g.ensembl_id || symbol)} className="card card-hover group flex items-start gap-3 p-4">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-md shadow-teal-600/20">
                         <Dna size={17} />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-bold text-slate-900 group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">{symbol}</span>
+                          <GeneLink symbol={symbol} className="font-bold text-slate-900 hover:text-teal-700 hover:underline dark:text-white dark:hover:text-teal-300" />
                           {g.chromosome ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
                               <MapPin size={10} /> chr{String(g.chromosome)}
@@ -250,7 +251,7 @@ function SearchContent() {
                         {g.ensembl_id ? <p className="mono mt-1 text-[10px] text-slate-400">{String(g.ensembl_id)}</p> : null}
                       </div>
                       <ChevronRight size={16} className="mt-1 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-teal-500" />
-                    </Link>
+                    </article>
                   );
                 })}
               </div>
