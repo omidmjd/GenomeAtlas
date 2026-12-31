@@ -1,0 +1,50 @@
+{
+  "name": "genomeatlas-desktop",
+  "version": "1.0.0",
+  "description": "GenomeAtlas offline desktop application",
+  "main": "main.js",
+  "author": "GenomeAtlas",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build:icon": "node scripts/create-icon.js",
+    "dist:win": "npm run build:icon && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
+    "png-to-ico": "^2.1.8",
+    "sharp": "^0.33.5"
+  },
+  "build": {
+    "appId": "org.genomicsatlas.desktop",
+    "productName": "GenomicsAtlas",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "site/**/*",
+      "assets/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "GenomicsAtlas-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GenomicsAtlas"
+    }
+  }
+}
