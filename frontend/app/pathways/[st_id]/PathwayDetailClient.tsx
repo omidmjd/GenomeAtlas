@@ -21,6 +21,7 @@ import { useApiData } from "../../../lib/hooks";
 import type { PathwayDetail } from "../../../lib/types";
 import { DiseasePathwayBadge } from "../../../components/EvidenceBadge";
 import { PageHeader } from "../../../components/PageHeader";
+import { GeneLink } from "../../../components/GeneLink";
 import { Disclaimer, EmptyState, ErrorState, LoadingState, ProvenanceList, SectionTitle } from "../../../components/States";
 import { PathwaysArt, PathwayGlyph } from "../../../components/illustrations";
 import { formatCount, formatDate, shortLabel } from "../../../lib/format";
