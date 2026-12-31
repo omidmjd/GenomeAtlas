@@ -64,9 +64,9 @@ const TAB_META: Array<{ id: Tab; icon: React.ReactNode }> = [
   { id: "Graph", icon: <Network size={15} /> },
 ];
 
-export default function GenePage() {
+export default function GenePage({ initialIdentifier }: { initialIdentifier?: string } = {}) {
   const params = useParams<{ identifier: string }>();
-  const identifier = String(params?.identifier || "");
+  const identifier = String(initialIdentifier || params?.identifier || "");
   const geneResult = useApiData<Gene>(() => apiFetch(`/genes/${encodeURIComponent(identifier)}`), [identifier]);
   const [tab, setTab] = useState<Tab>("Overview");
 
