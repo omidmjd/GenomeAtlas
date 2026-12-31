@@ -13,6 +13,7 @@ import { ChromosomeIdiogram } from "../../../components/ChromosomeIdiogram";
 import { PageHeader } from "../../../components/PageHeader";
 import { ChromosomesArt } from "../../../components/illustrations";
 import { Disclaimer, EmptyState, ErrorState, LoadingState, ProvenanceList, SectionTitle } from "../../../components/States";
+import { GeneLink } from "../../../components/GeneLink";
 
 const PAGE_SIZE = 48;
 
@@ -119,17 +120,13 @@ export default function ChromosomeDetailPage() {
                       static snapshot only caches a handful of gene pages. Prefetching
                       them would fire hundreds of 404 requests on GitHub Pages. */}
                   {shown.map((g) => (
-                    <Link
+                    <article
                       key={`${g.symbol}-${g.start}`}
-                      href={`/genes/${encodeURIComponent(g.symbol)}`}
-                      prefetch={false}
                       className="card card-hover group flex flex-col p-4"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="truncate font-bold text-slate-900 group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">
-                            {g.symbol}
-                          </div>
+                          <GeneLink symbol={g.symbol} className="truncate font-bold text-slate-900 hover:text-teal-700 hover:underline dark:text-white dark:hover:text-teal-300" />
                           {g.refseq ? <div className="truncate font-mono text-[10px] text-slate-400">{g.refseq}</div> : null}
                         </div>
                         {g.cytoband ? (
@@ -150,7 +147,7 @@ export default function ChromosomeDetailPage() {
                       <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 opacity-0 transition group-hover:opacity-100 dark:text-teal-300">
                         Open gene page <ChevronRight size={12} />
                       </span>
-                    </Link>
+                    </article>
                   ))}
                 </div>
                 {genes.length > shown.length ? (
