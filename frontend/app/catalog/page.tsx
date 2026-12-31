@@ -53,7 +53,7 @@ export default function GeneCatalogPage() {
   const refreshEvidence = async (symbol: string) => {
     setRefreshingSymbol(symbol); setSourceMessage(null); setError(null);
     try {
-      const url = `${API_BASE.replace(/\\/+$/, "")}/genes/${encodeURIComponent(symbol)}/graph?refresh=true`;
+      const url = `${API_BASE.endsWith("/") ? API_BASE.slice(0, -1) : API_BASE}/genes/${encodeURIComponent(symbol)}/graph?refresh=true`;
       const response = await fetch(url, { headers: { Accept: "application/json" } });
       const body = await response.json();
       if (!response.ok) throw new Error(body?.detail?.message || `Could not refresh evidence for ${symbol}.`);
