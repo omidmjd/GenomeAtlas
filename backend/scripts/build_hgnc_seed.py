@@ -21,12 +21,19 @@ def main() -> None:
     os.environ["DATABASE_URL"] = f"sqlite:///{output.as_posix()}"
 
     from app.services.reference_catalog import refresh_hgnc_catalog, get_hgnc_catalog_status
+    from app.database import engine
 
     result = refresh_hgnc_catalog()
     status = get_hgnc_catalog_status()
     count = int(status.get("record_count") or 0)
     if count < 10000:
         raise RuntimeError(f"HGNC seed looks incomplete: only {count} records were imported.")
+    # Ensure the distributable seed is self-contained (no required -wal/-shm sidecars).
+    with engine.connect() as connection:
+        connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
+        connection.exec_driver_sql("PRAGMA journal_mode=DELETE")
+    engine.dispose()
+
     print({
         "output": str(output),
         "records": count,
