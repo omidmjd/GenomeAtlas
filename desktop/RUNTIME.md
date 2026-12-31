@@ -1,7 +1,7 @@
 # GenomicsAtlas Desktop runtime packaging
 
-The Windows installer bundles FastAPI as `backend/genomeatlas-api.exe`.
-Build the backend executable on Windows before packaging:
+The Windows installer bundles FastAPI as `backend/genomeatlas-api.exe` and the
+Next.js static frontend under `desktop/site/`. Build on Windows:
 
 ```powershell
 cd desktop
@@ -9,21 +9,41 @@ npm install
 npm run dist:win
 ```
 
-The `dist:win` script builds the API with PyInstaller, creates the icon, validates
-all installer inputs, and then invokes electron-builder/NSIS. The frontend static
-export must be copied to `desktop/site/` before packaging. The packaging check
-fails rather than producing a misleading installer if either payload is missing.
+The `dist:win` script:
+1. Installs frontend dependencies reproducibly with `npm ci`.
+2. Exports the frontend with `STATIC_EXPORT=1` and `NEXT_PUBLIC_STATIC_API=0`,
+   so the desktop build uses the local FastAPI service rather than the GitHub
+   Pages JSON snapshot.
+3. Builds the FastAPI service with PyInstaller.
+4. Generates the Windows icon, validates all installer payloads, and invokes
+   electron-builder/NSIS.
 
 The Electron main process launches the API on an available loopback port, waits
-for `/api/v1/health`, and proxies same-origin `/api/*` requests. SQLite is written
-to `%APPDATA%/GenomicsAtlas/data/genomeatlas.db`, not into the read-only install
-folder. Closing the app terminates the API child process.
+for a successful `/api/v1/health` response, and proxies same-origin `/api/*`
+requests. SQLite is written to
+`%APPDATA%/GenomicsAtlas/data/genomeatlas.db`, not into the read-only install
+folder. The desktop runtime enables the optional refresh scheduler. Closing the
+app terminates the API child process.
 
-A release is not considered verified until the installer is installed and launched
-on a clean Windows 10/11 machine, the health endpoint responds, a local database
-record can be read/written, and the app still opens with network access disabled.
+## Human gene reference catalog
 
-`all-cached` processes records already present in SQLite; it does not mean that the
-complete human genome or all known human variants have been downloaded. The app
-must display actual record counts, source provenance, last refresh timestamps, and
-partial-source warnings.
+The HGNC complete-set importer populates the indexed `reference_genes` table in
+the same local SQLite database. The Gene Catalog page supports local search and
+an explicit online refresh. The weekly reference scheduler also refreshes HGNC.
+HGNC reference coverage must be reported separately from cached gene annotations,
+ClinVar variants, Reactome pathways and ChEMBL therapeutics. A reference symbol
+record does not imply that all downstream evidence has been downloaded.
+
+## Release acceptance
+
+A release is not considered verified until:
+- Windows CI builds the x64 NSIS installer.
+- The installer is installed and launched on a clean Windows 10/11 machine.
+- The local API health endpoint responds and SQLite records persist after restart.
+- The app opens and local catalog searches work with network access disabled.
+- An online HGNC refresh completes and reports its source and retrieval timestamp.
+- At least one gene detail/graph workflow is refreshed online and then re-opened
+  successfully offline.
+
+`all-cached` processes records already present in SQLite; it does not mean that
+the complete human genome or all known human variants have been downloaded.
