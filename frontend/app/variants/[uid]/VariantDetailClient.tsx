@@ -24,6 +24,7 @@ import { PageHeader } from "../../../components/PageHeader";
 import { Disclaimer, ErrorState, LoadingState, ProvenanceList } from "../../../components/States";
 import { VariantPanelArt, VariantGlyph } from "../../../components/illustrations";
 import { formatDate, shortLabel } from "../../../lib/format";
+import { GeneLink } from "../../../components/GeneLink";
 
 const GROUP_TONE: Record<string, { bar: string; glow: string; label: string; text: string }> = {
   pathogenic: {
@@ -175,9 +176,9 @@ export default function VariantPage() {
                 </Link>
               ) : null}
               {v.genes?.map((g) => (
-                <Link key={g} href={`/genes/${encodeURIComponent(g)}`} className="btn-secondary text-xs">
+                <GeneLink key={g} symbol={g} className="btn-secondary text-xs">
                   <GitBranch size={14} /> {g} gene page
-                </Link>
+                </GeneLink>
               ))}
             </div>
           </section>
