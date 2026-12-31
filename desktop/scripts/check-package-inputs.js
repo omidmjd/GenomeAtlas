@@ -4,6 +4,7 @@ const root = path.resolve(__dirname, "..");
 const required = [
   ["frontend export", path.join(root, "site", "index.html")],
   ["frozen FastAPI service", path.resolve(root, "..", "backend", "dist", "genomeatlas-api.exe")],
+  ["offline HGNC seed database", path.resolve(root, "..", "backend", "dist", "genomeatlas-seed.db")],
   ["Windows icon", path.join(root, "assets", "icon.ico")],
 ];
 let failed = false;
