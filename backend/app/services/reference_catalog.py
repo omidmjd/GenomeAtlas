@@ -138,7 +138,7 @@ def refresh_hgnc_catalog(timeout: float = 120.0) -> dict[str, Any]:
                          headers={"User-Agent": "GenomeAtlas/1.0 (human gene reference catalog)"})
     response.raise_for_status()
     content = response.content.decode("utf-8-sig")
-    reader = csv.DictReader(io.StringIO(content), delimiter="\\t")
+    reader = csv.DictReader(io.StringIO(content), delimiter="\t")
     if not reader.fieldnames or not {"hgnc_id", "symbol"}.issubset(set(reader.fieldnames)):
         raise ValueError("HGNC download did not contain the expected hgnc_id and symbol columns")
 
@@ -150,7 +150,7 @@ def refresh_hgnc_catalog(timeout: float = 120.0) -> dict[str, Any]:
         if not hgnc_id or not symbol:
             continue
         location = _value(raw, "location")
-        chromosome_match = re.match(r"^(?:chr)?(\\d{1,2}|X|Y|MT)", location or "", re.IGNORECASE)
+        chromosome_match = re.match(r"^(?:chr)?(\d{1,2}|X|Y|MT)", location or "", re.IGNORECASE)
         rows.append({
             "hgnc_id": hgnc_id, "symbol": symbol, "name": _value(raw, "name"),
             "status": _value(raw, "status"), "locus_type": _value(raw, "locus_type"),
