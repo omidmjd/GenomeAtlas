@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import io
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Any
 
@@ -91,11 +92,13 @@ def refresh_hgnc_catalog(timeout: float = 120.0) -> dict[str, Any]:
         symbol = _value(raw, "symbol")
         if not hgnc_id or not symbol:
             continue
+        location = _value(raw, "location")
+        chromosome_match = re.match(r"^(?:chr)?(\\d{1,2}|X|Y|MT)", location or "", re.IGNORECASE)
         rows.append({
             "hgnc_id": hgnc_id, "symbol": symbol, "name": _value(raw, "name"),
             "status": _value(raw, "status"), "locus_type": _value(raw, "locus_type"),
-            "chromosome": _value(raw, "location", "location_sortable"),
-            "location": _value(raw, "location"),
+            "chromosome": chromosome_match.group(1) if chromosome_match else None,
+            "location": location,
             "ensembl_gene_id": _value(raw, "ensembl_gene_id"),
             "entrez_id": _value(raw, "entrez_id"),
             "uniprot_ids": _value(raw, "uniprot_ids"),
