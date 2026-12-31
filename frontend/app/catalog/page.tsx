@@ -20,6 +20,8 @@ export default function GeneCatalogPage() {
   const [result, setResult] = useState<CatalogResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [refreshingSymbol, setRefreshingSymbol] = useState<string | null>(null);
+  const [sourceMessage, setSourceMessage] = useState<string | null>(null);
 
   const load = useCallback(async (q: string) => {
     setBusy(true); setError(null);
@@ -46,6 +48,20 @@ export default function GeneCatalogPage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e)); setBusy(false);
     }
+  };
+
+  const refreshEvidence = async (symbol: string) => {
+    setRefreshingSymbol(symbol); setSourceMessage(null); setError(null);
+    try {
+      const url = `${API_BASE.replace(/\\/+$/, "")}/genes/${encodeURIComponent(symbol)}/graph?refresh=true`;
+      const response = await fetch(url, { headers: { Accept: "application/json" } });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body?.detail?.message || `Could not refresh evidence for ${symbol}.`);
+      const warningCount = Array.isArray(body?.warnings) ? body.warnings.length : 0;
+      setSourceMessage(`${symbol}: refreshed gene, ClinVar, Reactome and ChEMBL evidence. ${body?.counts?.nodes ?? 0} graph nodes, ${body?.counts?.edges ?? 0} links${warningCount ? `; ${warningCount} source warning(s)` : ""}.`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally { setRefreshingSymbol(null); }
   };
 
   const submit = (event: React.FormEvent) => {
@@ -96,6 +112,7 @@ export default function GeneCatalogPage() {
         {status?.source_url ? <a href={status.source_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs text-teal-700 hover:underline dark:text-teal-300">Official HGNC source <ExternalLink size={12} /></a> : null}
       </section>
 
+      {sourceMessage ? <div role="status" className="rounded-2xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-800 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-200">{sourceMessage}</div> : null}
       {error ? <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">{error}</div> : null}
       <section className="card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 px-5 py-4 dark:border-slate-800">
@@ -115,10 +132,14 @@ export default function GeneCatalogPage() {
                   <p className="mt-0.5 text-sm text-slate-700 dark:text-slate-200">{gene.name || "Approved gene symbol"}</p>
                   <p className="mt-1 text-xs text-slate-500">{gene.hgnc_id} · {gene.locus_type || "Locus type unavailable"}{gene.location ? ` · ${gene.location}` : ""}</p>
                 </div>
-                <div className="flex flex-wrap gap-2 text-[11px] text-slate-500">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                   {gene.ensembl_gene_id ? <span className="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-800">Ensembl: {gene.ensembl_gene_id}</span> : null}
                   {gene.entrez_id ? <span className="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-800">Entrez: {gene.entrez_id}</span> : null}
                   {gene.chromosome ? <span className="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-800">Chr {gene.chromosome}</span> : null}
+                  <button type="button" disabled={Boolean(refreshingSymbol)} onClick={() => void refreshEvidence(gene.symbol)} className="inline-flex items-center gap-1 rounded-full border border-teal-200 px-2.5 py-1 font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-50 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950/60">
+                    <RefreshCw size={12} className={refreshingSymbol === gene.symbol ? "animate-spin" : ""} />
+                    {refreshingSymbol === gene.symbol ? "Refreshing…" : "Refresh sources"}
+                  </button>
                 </div>
               </div>
             ))}
