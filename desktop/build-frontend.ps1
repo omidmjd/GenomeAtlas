@@ -17,10 +17,9 @@ try {
   & npm ci
   if ($LASTEXITCODE -ne 0) { throw "Frontend dependency installation failed." }
   $env:STATIC_EXPORT = "1"
-  # The desktop installer must read the bundled, complete API snapshot.
-  # The backend seed contains only the HGNC reference catalog, not the
-  # disease/pathway/therapeutic/ClinVar knowledge base.
-  $env:NEXT_PUBLIC_STATIC_API = "1"
+  # Keep static HTML export, but do NOT enable NEXT_PUBLIC_STATIC_API.
+  # Electron serves this export locally and proxies /api/* to the bundled FastAPI
+  # process. Forcing static API mode here made uncached HGNC genes fail to open.
   $env:NEXT_PUBLIC_BASE_PATH = ""
   $env:NEXT_TELEMETRY_DISABLED = "1"
   & npm run build
@@ -41,7 +40,7 @@ try {
   New-Item -ItemType Directory -Force -Path $site | Out-Null
   Copy-Item (Join-Path $export "*") $site -Recurse -Force
   if (-not (Test-Path (Join-Path $site "index.html"))) { throw "Could not stage frontend files into desktop/site." }
-  Write-Host "Desktop frontend export staged with offline API snapshot: $site" -ForegroundColor Green
+  Write-Host "Desktop frontend export staged with local API routing and offline snapshot: $site" -ForegroundColor Green
 } finally {
   Remove-Item Env:STATIC_EXPORT -ErrorAction SilentlyContinue
   Remove-Item Env:NEXT_PUBLIC_STATIC_API -ErrorAction SilentlyContinue
