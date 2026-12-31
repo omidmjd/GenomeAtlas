@@ -128,7 +128,7 @@ export default function GeneCatalogPage() {
             {result.genes.map((gene) => (
               <div key={gene.hgnc_id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                 <div className="min-w-0">
-                  <Link href={`/genes/${encodeURIComponent(gene.symbol)}`} className="font-semibold text-teal-700 hover:underline dark:text-teal-300">{gene.symbol}</Link>
+                  <Link href={`/gene?identifier=${encodeURIComponent(gene.symbol)}`} className="font-semibold text-teal-700 hover:underline dark:text-teal-300">{gene.symbol}</Link>
                   <p className="mt-0.5 text-sm text-slate-700 dark:text-slate-200">{gene.name || "Approved gene symbol"}</p>
                   <p className="mt-1 text-xs text-slate-500">{gene.hgnc_id} · {gene.locus_type || "Locus type unavailable"}{gene.location ? ` · ${gene.location}` : ""}</p>
                 </div>
