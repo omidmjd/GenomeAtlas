@@ -169,7 +169,26 @@ export function GraphCanvas({ graph }: { graph: GraphResponse }) {
         }).run();
         cy.fit(undefined, 40);
         cy.on("tap", "node", (ev: any) => {
-          const href: string | undefined = ev.target.data("href");
+          const node = ev.target;
+          const href: string | undefined = node.data("href");
+          const type: string = node.data("type");
+          const label = String(node.data("label") || "").trim();
+          if (type === "gene" && label) {
+            const symbol = label.toUpperCase();
+            const staticExport = process.env.NEXT_PUBLIC_STATIC_API === "1";
+            const localSymbols = new Set([
+              "ASMTL", "BRAF", "BRCA1", "CSF2RA", "EGFR", "ERBB2",
+              "FGFR3", "FGFRL1", "IL3RA", "OR4F5", "SLC25A6", "TP53",
+            ]);
+            if (staticExport && !localSymbols.has(symbol)) {
+              const query = encodeURIComponent(`${symbol}[Gene Name] AND Homo sapiens[Organism]`);
+              window.location.assign(`https://www.ncbi.nlm.nih.gov/gene/?term=${query}`);
+              return;
+            }
+            const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+            window.location.assign(`${basePath}/genes/${encodeURIComponent(symbol)}/`);
+            return;
+          }
           if (href) window.location.assign(href);
         });
         cy.on("mouseover", "node", (ev: any) => {
