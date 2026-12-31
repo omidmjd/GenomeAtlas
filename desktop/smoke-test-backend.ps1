@@ -13,6 +13,9 @@ $listener.Stop()
 $smokeDir = Join-Path $env:TEMP "GenomeAtlas-desktop-smoke"
 New-Item -ItemType Directory -Force -Path $smokeDir | Out-Null
 $dbPath = (Join-Path $smokeDir "smoke.db").Replace("\", "/")
+$seedPath = Join-Path $repoRoot "backend\dist\genomeatlas-seed.db"
+if (-not (Test-Path $seedPath)) { throw "Offline HGNC seed database is missing: $seedPath" }
+Copy-Item $seedPath $dbPath -Force
 $oldDatabaseUrl = $env:DATABASE_URL
 $env:DATABASE_URL = "sqlite:///$dbPath"
 $stdout = Join-Path $smokeDir "backend.stdout.log"
@@ -37,7 +40,9 @@ try {
     throw "Unexpected backend health payload: $($health | ConvertTo-Json -Compress)"
   }
   if (-not (Test-Path $dbPath)) { throw "SQLite database file was not created at $dbPath" }
-  Write-Host "Frozen backend smoke test passed: API healthy and SQLite writable." -ForegroundColor Green
+  $catalog = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/v1/catalog/status" -TimeoutSec 10
+  if ([int]$catalog.record_count -lt 10000) { throw "Offline HGNC seed catalog is incomplete: $($catalog.record_count) records." }
+  Write-Host "Frozen backend smoke test passed: API healthy, SQLite writable, and $($catalog.record_count) HGNC records available offline." -ForegroundColor Green
 } finally {
   if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -Force }
   if ($null -eq $oldDatabaseUrl) { Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue }
