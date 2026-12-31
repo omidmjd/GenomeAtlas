@@ -158,20 +158,16 @@ export default function PathwayDetailPage() {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {genes.map((g) => (
-                  <Link
-                    key={g.id}
-                    href={g.href || `/genes/${encodeURIComponent(g.symbol)}`}
-                    className="card card-hover group flex items-center gap-3 p-4"
-                  >
+                  <article key={g.id} className="card card-hover group flex items-center gap-3 p-4">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 text-white shadow-md shadow-teal-600/20">
                       <Dna size={17} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="font-bold text-slate-900 group-hover:text-teal-700 dark:text-white dark:group-hover:text-teal-300">{g.symbol}</div>
+                      <GeneLink symbol={g.symbol} className="font-bold text-slate-900 hover:text-teal-700 hover:underline dark:text-white dark:hover:text-teal-300" />
                       <div className="truncate text-xs text-slate-500 dark:text-slate-400">{g.name || g.id}</div>
                     </div>
                     <ChevronRight size={16} className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-teal-500" />
-                  </Link>
+                  </article>
                 ))}
               </div>
             )}
