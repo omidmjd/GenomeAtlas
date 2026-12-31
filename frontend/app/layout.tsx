@@ -39,6 +39,7 @@ const FOOTER_LINKS: Array<{ href: string; label: string }> = [
   { href: "/diseases", label: "Diseases" },
   { href: "/pathways", label: "Pathways" },
   { href: "/therapeutics", label: "Therapeutics" },
+  { href: "/infertility", label: "Male infertility" },
   { href: "/search", label: "Search" },
   { href: "/android", label: "Android app" },
 ];
