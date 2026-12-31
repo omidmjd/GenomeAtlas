@@ -123,7 +123,7 @@ function startLocalSite() {
       let requestedUrl;
       try { requestedUrl = new URL(req.url, "http://localhost"); }
       catch { res.writeHead(400).end("Bad request"); return; }
-      const geneRoute = requestedUrl.pathname.match(/^\\/genes\\/([^/]+)\\/?$/i);
+      const geneRoute = requestedUrl.pathname.match(new RegExp("^/genes/([^/]+)/?$", "i"));
       if (geneRoute) {
         let identifier;
         try { identifier = decodeURIComponent(geneRoute[1]); }
