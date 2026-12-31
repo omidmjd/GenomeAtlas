@@ -185,6 +185,9 @@ export default function Dashboard() {
               <Link href="/therapeutics" className="btn-secondary">
                 <Pill size={16} /> Browse therapeutics
               </Link>
+              <Link href="/infertility" className="btn-secondary">
+                <Dna size={16} /> Male infertility genes
+              </Link>
             </div>
           </div>
 
