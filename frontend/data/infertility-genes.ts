@@ -1,4 +1,4 @@
-export type InfertilityGene = { symbol: string; category: string; phenotype: string; inheritance: string; note: string };
+export type InfertilityGene = { symbol: string; category: string; phenotype: string; inheritance: string; note: string; evidenceLevel?: string };
 
 export const INFERTILITY_GENES: InfertilityGene[] = [
   {
@@ -511,5 +511,277 @@ export const INFERTILITY_GENES: InfertilityGene[] = [
     "phenotype": "Multiple morphological abnormalities of sperm flagella (MMAF)",
     "inheritance": "Autosomal recessive (reported)",
     "note": "Reported in sperm-tail defect cohorts; assess phenotype-specific evidence."
+  },
+  {
+    "symbol": "ATG4D",
+    "category": "Spermatogenesis / autophagy",
+    "phenotype": "Non-obstructive azoospermia",
+    "inheritance": "Autosomal recessive",
+    "note": "Reported in the 2025 systematic evidence assessment; interpret with phenotype and variant-level evidence.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "CCDC151",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Ciliary dysfunction can impair sperm flagellar motility; the 2025 review classified the PCD association as definitive.",
+    "evidenceLevel": "Definitive"
+  },
+  {
+    "symbol": "CCDC34",
+    "category": "Sperm function / motility",
+    "phenotype": "Oligoasthenoteratozoospermia",
+    "inheritance": "Autosomal recessive",
+    "note": "Reported as a moderate-evidence gene–disease relationship in the 2025 systematic assessment.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "CFAP58",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Multiple morphological abnormalities of the sperm flagella (MMAF)",
+    "inheritance": "Autosomal recessive",
+    "note": "Flagellar gene with moderate evidence in the 2025 systematic assessment.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "CFAP61",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Multiple morphological abnormalities of the sperm flagella (MMAF)",
+    "inheritance": "Autosomal recessive",
+    "note": "Flagellar gene with moderate evidence in the 2025 systematic assessment.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "DNAAF1",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with sperm motility impairment",
+    "inheritance": "Autosomal recessive",
+    "note": "Definitive PCD association; male reproductive findings depend on ciliary/flagellar involvement.",
+    "evidenceLevel": "Definitive"
+  },
+  {
+    "symbol": "DNAH10",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Asthenoteratozoospermia",
+    "inheritance": "Autosomal recessive",
+    "note": "Strong evidence in the 2025 systematic assessment; assess the specific variant and phenotype.",
+    "evidenceLevel": "Strong"
+  },
+  {
+    "symbol": "DNAH11",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Definitive PCD association; male infertility may result from impaired motile-cilia/flagellar function.",
+    "evidenceLevel": "Definitive"
+  },
+  {
+    "symbol": "DNAH7",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Multiple morphological abnormalities of the sperm flagella (MMAF)",
+    "inheritance": "Autosomal recessive",
+    "note": "Moderate evidence in the 2025 systematic assessment.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "DNAH8",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Multiple morphological abnormalities of the sperm flagella (MMAF)",
+    "inheritance": "Autosomal recessive",
+    "note": "Definitive evidence classification in the 2025 systematic assessment.",
+    "evidenceLevel": "Definitive"
+  },
+  {
+    "symbol": "DNHD1",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Multiple morphological abnormalities of the sperm flagella (MMAF)",
+    "inheritance": "Autosomal recessive",
+    "note": "Moderate evidence in the 2025 systematic assessment.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "DRC3",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Asthenozoospermia",
+    "inheritance": "Autosomal recessive",
+    "note": "Moderate evidence reported in the 2025 systematic assessment.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "GCNA",
+    "category": "Spermatogenesis / genome integrity",
+    "phenotype": "Non-obstructive azoospermia / spermatogenic failure",
+    "inheritance": "X-linked",
+    "note": "Moderate evidence in the 2025 systematic assessment; interpret in the context of sex-chromosome biology.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "IFT140",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Ciliopathy with oligoasthenoteratozoospermia",
+    "inheritance": "Autosomal recessive",
+    "note": "Definitive ciliary-disease association; reproductive phenotype is syndromic and variable.",
+    "evidenceLevel": "Definitive"
+  },
+  {
+    "symbol": "IGSF1",
+    "category": "Endocrine / pituitary signalling",
+    "phenotype": "Pituitary dysfunction with possible reproductive and gonadal effects",
+    "inheritance": "X-linked",
+    "note": "Moderate evidence reported in the 2025 systematic assessment; correlate with endocrine phenotype.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "LRRC23",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Asthenozoospermia",
+    "inheritance": "Autosomal recessive",
+    "note": "Moderate evidence reported in the 2025 systematic assessment.",
+    "evidenceLevel": "Moderate"
+  },
+  {
+    "symbol": "MSH5",
+    "category": "Spermatogenesis / meiosis",
+    "phenotype": "Non-obstructive azoospermia / meiotic arrest",
+    "inheritance": "Autosomal recessive",
+    "note": "Strong evidence in the 2025 systematic assessment; DNA-repair and meiotic phenotype should be considered.",
+    "evidenceLevel": "Strong"
+  },
+  {
+    "symbol": "RSPH4A",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Definitive PCD association; sperm motility impairment may accompany the ciliary phenotype.",
+    "evidenceLevel": "Definitive"
+  },
+  {
+    "symbol": "CCDC39",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Established PCD gene; consider male infertility in the context of impaired motile-cilia function.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "CCDC40",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Established PCD gene; reproductive phenotype is syndromic and variable.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "CDC14A",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Reported PCD-associated gene; evaluate respiratory/ciliary findings alongside fertility phenotype.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "DNAAF2",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Established dynein-arm assembly gene in PCD; male reproductive effects are phenotype-dependent.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "DNAAF4",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Established PCD-associated dynein-arm assembly gene; assess the syndromic phenotype.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "DNAAF6",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Reported PCD-associated gene; possible sperm flagellar involvement requires phenotype correlation.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "DNAH5",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Established PCD gene; male infertility may occur with impaired motile-cilia function.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "DNAI1",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Established PCD gene; reproductive implications are variable and phenotype-dependent.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "HYDIN",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "PCD-associated gene; consider sperm motility and respiratory/ciliary phenotype together.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "LRRC6",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Established PCD-associated gene; possible male infertility is linked to motile-cilia dysfunction.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "MNS1",
+    "category": "Sperm flagellum / motility",
+    "phenotype": "Sperm flagellar dysfunction and male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "Included among genes with robust PCD/flagellar evidence in the 2025 review; variant-specific human evidence remains important.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "RSPH3",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "PCD-associated radial-spoke gene; reproductive effects depend on ciliary/flagellar phenotype.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "ARL2BP",
+    "category": "Motile cilia / syndromic infertility",
+    "phenotype": "Primary ciliary dyskinesia with possible male infertility",
+    "inheritance": "Autosomal recessive",
+    "note": "PCD-associated gene included in the 2025 systematic review; assess respiratory and reproductive findings together.",
+    "evidenceLevel": "Strong/definitive PCD"
+  },
+  {
+    "symbol": "DNAH12",
+    "category": "Spermatogenesis / flagellar function",
+    "phenotype": "Spermatogenic failure with short or abnormal sperm flagella",
+    "inheritance": "Autosomal recessive",
+    "note": "ClinGen Reproductive/Motile Ciliopathy curation classifies the relationship with spermatogenic failure as definitive (2025).",
+    "evidenceLevel": "Definitive (ClinGen)"
+  },
+  {
+    "symbol": "TEX15",
+    "category": "Spermatogenesis / meiosis",
+    "phenotype": "Non-obstructive azoospermia, cryptozoospermia or severe oligozoospermia",
+    "inheritance": "Autosomal recessive",
+    "note": "ClinGen Reproductive and Infertility curation classifies the relationship with spermatogenic failure as definitive (2026).",
+    "evidenceLevel": "Definitive (ClinGen)"
+  },
+  {
+    "symbol": "ZMYND15",
+    "category": "Spermatogenesis / transcriptional regulation",
+    "phenotype": "Spermatogenic failure, including azoospermia and severe oligozoospermia",
+    "inheritance": "Autosomal recessive",
+    "note": "ClinGen Reproductive and Infertility curation classifies the relationship with spermatogenic failure as definitive (2026).",
+    "evidenceLevel": "Definitive (ClinGen)"
   }
 ];
