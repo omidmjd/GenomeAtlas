@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, Dna, ExternalLink, ArrowLeft } from "lucide-react";
+import { GeneLink } from "../../components/GeneLink";
 
 type Gene = { symbol: string; category: string; phenotype: string; inheritance: string; note: string };
 const GENES: Gene[] = [
@@ -79,7 +80,7 @@ export default function InfertilityGenesPage() {
       <section className="grid gap-3 md:grid-cols-2">
         {filtered.map((g) => (
           <article key={g.symbol} className="card p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2"><div><Link href={`/genes/${g.symbol}`} className="text-xl font-bold tracking-tight text-teal-700 hover:underline dark:text-teal-300">{g.symbol}</Link><p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{g.category}</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{g.inheritance}</span></div>
+            <div className="flex flex-wrap items-start justify-between gap-2"><div><GeneLink symbol={g.symbol} className="text-xl font-bold tracking-tight text-teal-700 hover:underline dark:text-teal-300" /><p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{g.category}</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{g.inheritance}</span></div>
             <h2 className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">{g.phenotype}</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{g.note}</p>
             <a href={`https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(g.symbol)}%5BGene%20Name%5D%20AND%20Homo%20sapiens%5BOrganism%5D`} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-300">NCBI Gene <ExternalLink size={12} /></a>
