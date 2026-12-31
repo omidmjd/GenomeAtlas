@@ -48,7 +48,7 @@ function waitForApi(port, timeoutMs = 60000) {
       }
       const req = http.get({ hostname: "127.0.0.1", port, path: "/api/v1/health", timeout: 1500 }, (res) => {
         res.resume();
-        if (res.statusCode && res.statusCode < 500) resolve();
+        if (res.statusCode === 200) resolve();
         else retry();
       });
       req.on("error", retry);
