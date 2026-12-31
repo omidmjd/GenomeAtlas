@@ -1,0 +1,62 @@
+name: Build GenomicsAtlas Windows Desktop
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "desktop/**"
+      - ".github/workflows/build-windows-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    name: Build Windows installer
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build offline static application
+        working-directory: frontend
+        env:
+          STATIC_EXPORT: "1"
+          NEXT_PUBLIC_STATIC_API: "1"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      - name: Copy static site into desktop package
+        shell: pwsh
+        run: |
+          if (Test-Path desktop/site) { Remove-Item desktop/site -Recurse -Force }
+          Copy-Item frontend/.next-static desktop/site -Recurse
+
+      - name: Set up desktop packaging dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm run dist:win
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: GenomicsAtlas-Windows-Installer
+          path: desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
