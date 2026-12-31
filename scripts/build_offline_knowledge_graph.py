@@ -112,6 +112,13 @@ def main() -> int:
         ],
         "failures": failures,
     }
+    if not args.no_build_snapshot:
+        import subprocess
+        builder = ROOT / "scripts" / "build_static_snapshot.py"
+        result = subprocess.run([sys.executable, str(builder), "--api", args.api], cwd=ROOT)
+        if result.returncode:
+            return result.returncode
+
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
                       encoding="utf-8")
     print(f"Saved {len(nodes)} nodes / {len(edges)} edges to {OUTPUT}", flush=True)
@@ -119,12 +126,6 @@ def main() -> int:
         print(f"WARNING: {len(failures)} genes could not be resolved; inspect failures in the JSON.",
               flush=True)
 
-    if not args.no_build_snapshot:
-        import subprocess
-        builder = ROOT / "scripts" / "build_static_snapshot.py"
-        result = subprocess.run([sys.executable, str(builder), "--api", args.api], cwd=ROOT)
-        if result.returncode:
-            return result.returncode
     return 0
 
 
