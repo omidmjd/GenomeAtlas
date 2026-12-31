@@ -74,7 +74,7 @@ async function startBackend() {
   const env = {
     ...process.env,
     DATABASE_URL: `sqlite:///${dbPath}`,
-    SCHEDULER_ENABLED: "false",
+    SCHEDULER_ENABLED: "true",
     PYTHONUNBUFFERED: "1",
   };
   backendProcess = spawn(executable, ["--host", "127.0.0.1", "--port", String(backendPort)], {
