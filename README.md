@@ -56,6 +56,15 @@ the Pages workflow rebuilds and redeploys the public site automatically. Pushing
 `.github/workflows/` needs a token with the `workflow` scope (or edit the workflow in the
 GitHub web UI).
 
+## Male infertility gene catalogue
+
+The frontend includes an interactive andrology catalogue at `/infertility` with **73 gene symbols** spanning Y-chromosome AZF regions, spermatogenesis/meiosis, sperm motility and flagellar structure, sperm morphology/acrosome and head-tail attachment, fertilisation/oocyte activation, obstructive/ductal causes, and endocrine or gonadal development.
+
+- Search and filter by gene symbol, phenotype, inheritance pattern, and category.
+- Gene symbols are clickable. On the static GitHub Pages build, symbols without a bundled local detail page open a human-specific NCBI Gene search rather than a missing local route.
+- The catalogue is a research/discovery index, not a validated diagnostic panel. Gene–disease validity and variant pathogenicity must be assessed independently using current clinical evidence and the patient's phenotype.
+- The 73-gene andrology catalogue is separate from the **12-gene** cached GenomeAtlas API snapshot described above. Adding a gene to the andrology catalogue does not automatically add its ClinVar variants, disease/pathway links, or full detail page to the static API snapshot.
+
 ## Quick start (Windows)
 
 Prerequisites: Python 3.10+ and Node.js (a portable Node is bundled under `.tools\node`).
