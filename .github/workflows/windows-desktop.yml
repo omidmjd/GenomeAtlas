@@ -1,6 +1,13 @@
 name: Windows desktop installer
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/desktop-offline-runtime]
+    paths:
+      - "backend/**"
+      - "desktop/**"
+      - "frontend/**"
+      - ".github/workflows/windows-desktop.yml"
   pull_request:
     branches: [main]
     paths:
