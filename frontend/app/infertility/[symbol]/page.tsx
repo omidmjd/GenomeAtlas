@@ -47,7 +47,7 @@ export default async function InfertilityGeneDetailPage({ params }: Props) {
           <SourceLink href={ensembl} icon={<Dna size={16} />} title="Ensembl" description="Genome coordinates, transcripts and gene models" />
         </div>
         {hasLiveBackend ? (
-          <Link href={"/genes/" + encodeURIComponent(gene.symbol)} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-sky-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-teal-600/20 transition hover:brightness-105">
+          <Link href={"/gene?identifier=" + encodeURIComponent(gene.symbol)} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-sky-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-teal-600/20 transition hover:brightness-105">
             <Network size={17} /> Open integrated gene knowledge graph <ExternalLink size={14} />
           </Link>
         ) : (

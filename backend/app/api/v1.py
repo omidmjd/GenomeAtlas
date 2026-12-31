@@ -13,6 +13,7 @@ from ..services import (
     genes as gene_service,
     graph as graph_service,
     meta as meta_service,
+    reference_catalog as reference_catalog_service,
     pathways as pathway_service,
     search as search_service,
     therapeutics as therapeutic_service,
@@ -48,6 +49,29 @@ async def search(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return await search_service.global_search(db, q, limit=limit, include_genes=include_genes)
+
+# ---------------------------------------------------------------------------
+# Reference gene catalog (HGNC)
+# ---------------------------------------------------------------------------
+
+@router.get("/catalog/genes", summary="Search the locally cached HGNC reference-gene catalog")
+def catalog_genes(
+    q: str | None = Query(None, max_length=100),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+) -> dict[str, Any]:
+    return reference_catalog_service.search_hgnc_catalog(q, limit=limit, offset=offset)
+
+
+@router.get("/catalog/status", summary="Local reference-catalog download status")
+def catalog_status() -> dict[str, Any]:
+    return reference_catalog_service.get_hgnc_catalog_status()
+
+
+@router.post("/catalog/hgnc/refresh", summary="Download/update the official HGNC complete-set catalog")
+def refresh_hgnc_catalog() -> dict[str, Any]:
+    return reference_catalog_service.refresh_hgnc_catalog()
+
 # ---------------------------------------------------------------------------
 # Chromosomes
 # ---------------------------------------------------------------------------

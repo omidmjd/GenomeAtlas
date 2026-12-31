@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -174,6 +174,63 @@ async def _fetch_and_store_gene(db: Session, hit: dict[str, Any]) -> tuple[Gene,
     return row, warnings
 
 
+
+def _fallback_gene_from_hgnc(db: Session, identifier: str) -> Gene | None:
+    """Create a minimal local gene record from HGNC when network resolution fails."""
+    ident = identifier.strip()
+    if ident.upper().startswith("ENSG"):
+        where, params = "upper(ensembl_gene_id) = :ident", {"ident": ident.upper().split(".")[0]}
+    elif ident.isdigit():
+        where, params = "entrez_id = :ident", {"ident": ident}
+    else:
+        where, params = (
+            "upper(symbol) = :ident OR upper(hgnc_id) = :ident "
+            "OR upper(alias_symbol) LIKE :alias OR upper(prev_symbol) LIKE :alias"
+        ), {"ident": ident.upper(), "alias": f"%{ident.upper()}%"}
+    try:
+        record = db.execute(text(
+            "SELECT hgnc_id, symbol, name, locus_type, chromosome, location, "
+            "ensembl_gene_id, entrez_id, uniprot_ids, refseq_accession, alias_symbol "
+            "FROM reference_genes WHERE " + where + " ORDER BY status = 'Approved' DESC LIMIT 1"
+        ), params).mappings().first()
+    except Exception:
+        return None
+    if not record or not record.get("ensembl_gene_id"):
+        return None
+
+    ensg = str(record["ensembl_gene_id"]).split(".")[0]
+    row = db.get(Gene, ensg) or Gene(ensembl_id=ensg)
+    row.symbol = record["symbol"]
+    row.name = record.get("name")
+    row.entrez_id = str(record["entrez_id"]) if record.get("entrez_id") else None
+    row.chromosome = record.get("chromosome")
+    row.start = None
+    row.end = None
+    row.strand = None
+    row.biotype = record.get("locus_type")
+    row.map_location = record.get("location")
+    row.summary = None
+    aliases = record.get("alias_symbol") or ""
+    row.aliases = [item.strip() for item in aliases.split("|") if item.strip()][:40]
+    row.hgnc_id = record["hgnc_id"]
+    row.omim_id = None
+    row.uniprot_id = (record.get("uniprot_ids") or "").split("|")[0] or None
+    row.refseq = {"refseq": [item.strip() for item in (record.get("refseq_accession") or "").split("|") if item.strip()]}
+    row.transcripts = []
+    row.uniprot = {}
+    row.raw_mygene = {"symbol": row.symbol, "name": row.name, "ensembl_id": ensg, "hgnc_id": row.hgnc_id}
+    row.assembly = "GRCh38"
+    row.assembly_accession = "GRCh38"
+    row.source_urls = [{"source": "HGNC", "url": "https://www.genenames.org/"}]
+    now = utcnow()
+    row.fetched_at = now
+    row.updated_at = now
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
 async def ensure_gene(db: Session, identifier: str, *, refresh: bool = False) -> tuple[Gene, dict[str, Any]]:
     """Return a fresh cached ``Gene`` row, fetching upstream data when needed."""
     settings = get_settings()
@@ -208,6 +265,13 @@ async def ensure_gene(db: Session, identifier: str, *, refresh: bool = False) ->
                 }
             )
             return row, meta
+        reference_row = _fallback_gene_from_hgnc(db, ident)
+        if reference_row is not None:
+            meta.update({
+                "cache_hit": True, "resolved_by": "local_hgnc_reference",
+                "warnings": ["Live annotation sources are unavailable; showing HGNC reference fields. Coordinates, transcripts, variants and pathway/drug evidence may be absent until refreshed online."],
+            })
+            return reference_row, meta
         raise UpstreamUnavailableError("MyGene.info", f"Gene lookup failed: {exc}") from exc
 
     if not hit:
@@ -220,6 +284,13 @@ async def ensure_gene(db: Session, identifier: str, *, refresh: bool = False) ->
                 }
             )
             return row, meta
+        reference_row = _fallback_gene_from_hgnc(db, ident)
+        if reference_row is not None:
+            meta.update({
+                "cache_hit": True, "resolved_by": "local_hgnc_reference",
+                "warnings": ["Showing HGNC reference fields. Full Ensembl, UniProt, ClinVar, Reactome and ChEMBL annotations require an online refresh."],
+            })
+            return reference_row, meta
         raise NotFoundError(f"No human gene matched '{ident}'.", entity="gene", identifier=ident)
 
     row, warnings = await _fetch_and_store_gene(db, hit)
