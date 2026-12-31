@@ -24,7 +24,7 @@ export default function InfertilityGenesPage() {
         <div className="flex items-center gap-3 text-teal-700 dark:text-teal-300"><Dna size={22} /><span className="text-xs font-bold uppercase tracking-[0.18em]">Andrology genomics</span></div>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Male infertility genes</h1>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-300">A curated starting catalogue covering spermatogenesis, Y-chromosome microdeletions, sperm motility and morphology, fertilisation, ductal abnormalities and endocrine causes.</p>
-        <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300"><span className="rounded-full bg-white px-3 py-1.5 dark:bg-slate-900">{GENES.length} genes / gene symbols</span><span className="rounded-full bg-white px-3 py-1.5 dark:bg-slate-900">GRCh38-compatible gene pages</span><span className="rounded-full bg-white px-3 py-1.5 dark:bg-slate-900">Evidence-aware annotations</span></div>
+        <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300"><span className="rounded-full bg-white px-3 py-1.5 dark:bg-slate-900">{GENES.length} genes / gene symbols</span><span className="rounded-full bg-white px-3 py-1.5 dark:bg-slate-900">GRCh38-compatible gene pages</span><span className="rounded-full bg-white px-3 py-1.5 dark:bg-slate-900">Evidence-aware annotations</span><span className="rounded-full bg-white px-3 py-1.5 dark:bg-slate-900">2025 systematic review integrated</span></div>
       </header>
 
       <section className="flex flex-col gap-3 sm:flex-row">
@@ -63,7 +63,7 @@ export default function InfertilityGenesPage() {
       <section className="grid gap-3 md:grid-cols-2">
         {filtered.map((g) => (
           <article key={g.symbol} className="card p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2"><div><GeneLink symbol={g.symbol} className="text-xl font-bold tracking-tight text-teal-700 hover:underline dark:text-teal-300" /><p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{g.category}</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{g.inheritance}</span></div>
+            <div className="flex flex-wrap items-start justify-between gap-2"><div><GeneLink symbol={g.symbol} className="text-xl font-bold tracking-tight text-teal-700 hover:underline dark:text-teal-300" /><p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{g.category}</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{g.inheritance}</span>{g.evidenceLevel && <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">{g.evidenceLevel}</span>}</div>
             <h2 className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">{g.phenotype}</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{g.note}</p>
             <a href={`https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(g.symbol)}%5BGene%20Name%5D%20AND%20Homo%20sapiens%5BOrganism%5D`} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-300">NCBI Gene <ExternalLink size={12} /></a>
