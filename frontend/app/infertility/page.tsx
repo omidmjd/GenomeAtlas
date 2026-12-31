@@ -77,6 +77,34 @@ export default function InfertilityGenesPage() {
         <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-base h-11 sm:w-72" aria-label="Filter by gene category">{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
       </section>
 
+      <section className="card space-y-4 p-5">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">Interactive gene network</p>
+          <h2 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">Select a gene node to explore</h2>
+          <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Genes are grouped by biological role. Every gene symbol is an active link; on the static public site, genes without a locally generated detail page open their NCBI Gene record instead of showing a 404.</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {CATEGORIES.filter((c) => c !== "All").map((group) => {
+            const members = filtered.filter((g) => g.category === group);
+            if (members.length === 0) return null;
+            return (
+              <div key={group} className="rounded-2xl border border-teal-100 bg-teal-50/60 p-3 dark:border-teal-900/70 dark:bg-slate-900/70">
+                <h3 className="text-xs font-bold leading-relaxed text-slate-700 dark:text-slate-200">{group}</h3>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {members.map((g) => (
+                    <GeneLink
+                      key={g.symbol}
+                      symbol={g.symbol}
+                      className="rounded-lg border border-teal-200 bg-white px-2.5 py-1.5 text-xs font-bold text-teal-700 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:bg-teal-50 dark:border-teal-800 dark:bg-slate-950 dark:text-teal-300 dark:hover:bg-teal-950"
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="grid gap-3 md:grid-cols-2">
         {filtered.map((g) => (
           <article key={g.symbol} className="card p-5">
