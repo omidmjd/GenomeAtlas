@@ -16,12 +16,16 @@ connection. Upstream refreshes require internet access.
    .\backend\.venv\Scripts\python.exe scripts\build_offline_knowledge_graph.py
    ```
 
-The script reads the complete gene catalogue from
-`frontend/data/infertility-genes.ts`, requests gene details and graph neighbourhoods
-from the local API, merges the returned nodes and edges, and writes
+By default, the script reads the curated male-infertility catalogue from
+`frontend/data/infertility-genes.ts`. To expand the graph to every gene already cached
+in SQLite, pass `--scope all-cached` (and optionally `--db` to specify the database).
+The script requests gene details and graph neighbourhoods from the local API, merges
+the returned nodes and edges, and writes
 `frontend/public/api-snapshot/offline_knowledge_graph.json`. It then rebuilds the
 standard static API snapshot from the SQLite cache so the desktop/static data bundle
 contains the expanded set of cached genes.
+
+The default is cache-first and does not force upstream refresh. To request fresh upstream annotations, add `--refresh`.
 
 For an entirely cache-only rebuild (no upstream refresh requests):
 
@@ -38,7 +42,8 @@ If the API is running on another local port, pass `--api`. Use
   biological relationships.
 - The output records generation time, source provenance, warnings, and per-gene
   failures. Missing edges are not evidence that a biological relationship is absent.
-- The catalogue is a research/discovery index, not a diagnostic panel. Variant
+- `--scope all-cached` only processes genes already present in SQLite; it does not magically populate the full human gene universe. The database must first be seeded/updated from the supported reference sources.
+- The current graph builder is a research/discovery index, not a diagnostic panel. Variant
   pathogenicity and gene–disease validity require independent clinical review.
 - The first refresh needs internet access. Subsequent reads of the generated files
   and warmed local SQLite records can work offline.
