@@ -93,7 +93,7 @@ def refresh_hgnc_catalog(timeout: float = 120.0) -> dict[str, Any]:
         if not hgnc_id or not symbol:
             continue
         location = _value(raw, "location")
-        chromosome_match = re.match(r"^(?:chr)?(\\d{1,2}|X|Y|MT)", location or "", re.IGNORECASE)
+        chromosome_match = re.match(r"^(?:chr)?(\d{1,2}|X|Y|MT)", location or "", re.IGNORECASE)
         rows.append({
             "hgnc_id": hgnc_id, "symbol": symbol, "name": _value(raw, "name"),
             "status": _value(raw, "status"), "locus_type": _value(raw, "locus_type"),
