@@ -41,7 +41,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: |
-          GENES="$(python -c 'import json,re; from pathlib import Path; s=Path("../frontend/data/disease-gene-index.ts").read_text(); m=re.search(r"export\\s+const\\s+DISEASE_GENE_SYMBOLS\\s*=\\s*(\\[[\\s\\S]*?\\])\\s+as\\s+const",s); assert m, "Could not parse disease gene index"; print(" ".join(json.loads(m.group(1))))')"
+          GENES="$(python -c 'import json,re; from pathlib import Path; s=Path("../frontend/data/disease-gene-index.ts").read_text(); m=re.search(r"export\s+const\s+DISEASE_GENE_SYMBOLS\s*=\s*(\[[\s\S]*?\])\s+as\s+const",s); assert m, "Could not parse disease gene index"; print(" ".join(json.loads(m.group(1))))')"
           test -n "$GENES"
           python -m app.ingestion.refresh --warm $GENES
 
@@ -70,7 +70,7 @@ jobs:
           import json, re
           from pathlib import Path
           src = Path("frontend/data/disease-gene-index.ts").read_text()
-          match = re.search(r"export\\s+const\\s+DISEASE_GENE_SYMBOLS\\s*=\\s*(\\[[\\s\\S]*?\\])\\s+as\\s+const", src)
+          match = re.search(r"export\s+const\s+DISEASE_GENE_SYMBOLS\s*=\s*(\[[\s\S]*?\])\s+as\s+const", src)
           assert match, "Disease gene index could not be parsed"
           symbols = json.loads(match.group(1))
           index = json.loads(Path("frontend/public/api-snapshot/index.json").read_text())
