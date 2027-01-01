@@ -93,7 +93,7 @@ class SnapshotBuilder:
         last = ""
         for attempt in range(retries + 1):
             try:
-                res = self.client.get(path, params=params, timeout=timeout)
+                res = self.client.get(path.lstrip("/"), params=params, timeout=timeout)
                 if res.status_code == 200:
                     return res.json()
                 last = f"HTTP {res.status_code}: {res.text[:220]}"
