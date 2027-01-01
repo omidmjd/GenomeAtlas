@@ -12,7 +12,8 @@ pattern = r"export\s+const\s+DISEASE_GENE_SYMBOLS\s*=\s*(\[[\s\S]*?\])\s+as\s+co
 match = re.search(pattern, source)
 if not match:
     raise SystemExit("Could not parse disease gene index.")
-symbols = json.loads(match.group(1))
+# TypeScript array literals allow trailing commas; normalise before JSON decoding.
+symbols = json.loads(re.sub(r",\s*]", "]", match.group(1)))
 snapshot = ROOT / "frontend" / "public" / "api-snapshot"
 index = json.loads((snapshot / "index.json").read_text(encoding="utf-8"))
 aliases = {key.upper(): value for key, value in index["genes"]["by_alias"].items()}
