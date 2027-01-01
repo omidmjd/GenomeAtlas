@@ -19,6 +19,7 @@ import { formatCount } from "../../lib/format";
 import { PageHeader } from "../../components/PageHeader";
 import { Disclaimer, EmptyState, ErrorState } from "../../components/States";
 import { DiseasesArt } from "../../components/illustrations";
+import { CancerDiseaseCatalog } from "../../components/CancerDiseaseCatalog";
 
 interface DiseaseListItem {
   id: string;
@@ -98,6 +99,8 @@ export default function DiseasesPage() {
           </span>
         </div>
       </PageHeader>
+
+      <CancerDiseaseCatalog />
 
       {/* Controls */}
       <section className="card p-4 sm:p-5">
