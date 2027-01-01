@@ -377,13 +377,13 @@ class SnapshotBuilder:
             "genes": [
                 {
                     "symbol": g.get("symbol"),
-                    "name": g.get("name"),
-                    "ensembl_id": g.get("id"),
+                    "name": gene_details.get(g["ensembl_id"], {}).get("name") or g.get("symbol"),
+                    "ensembl_id": g.get("ensembl_id"),
                     "entrez_id": g.get("entrez_id"),
-                    "chromosome": g.get("chromosome"),
-                    "location": g.get("map_location"),
-                    "biotype": g.get("biotype"),
-                    "aliases": g.get("aliases") or [],
+                    "chromosome": gene_details.get(g["ensembl_id"], {}).get("chromosome"),
+                    "location": gene_details.get(g["ensembl_id"], {}).get("map_location"),
+                    "biotype": gene_details.get(g["ensembl_id"], {}).get("biotype"),
+                    "aliases": gene_details.get(g["ensembl_id"], {}).get("aliases") or [],
                 }
                 for g in directory_genes
             ],
