@@ -26,11 +26,12 @@ the browser's **Add to Home Screen** option to keep it as a full-screen icon.
   → `gh-pages` / `/ (root)` to serve that branch; this is the fallback when Actions is
   unavailable or when publishing a prebuilt export with `-SkipBuild`.
 - Instead of calling FastAPI, the exported site answers API requests from the bundled JSON
-  snapshot in [`frontend/public/api-snapshot/`](frontend/public/api-snapshot): 12 cached
-  genes with 1,307 linked ClinVar variant records, diseases, pathways, therapeutics and
-  knowledge graphs, plus all 25 chromosomes, 289 diseases, 164 Reactome pathways and 126
-  ChEMBL drugs. Genes outside that snapshot show a friendly not-found message instead of
-  failing.
+  snapshot in [`frontend/public/api-snapshot/`](frontend/public/api-snapshot). The committed
+  snapshot currently contains 12 fully cached genes with 1,307 linked ClinVar variant records,
+  plus diseases, pathways, therapeutics and knowledge graphs. The separate searchable disease
+  gene catalogue contains 264 unique human gene symbols; all 264 are discoverable from
+  `/genes` and global search, and genes missing from the static snapshot show an explicit
+  authoritative-resource fallback rather than a false full-data page.
 - Static mode is opt-in at build time only. Local development, the desktop app, and the
   same-Wi-Fi phone/tablet setup keep using the live FastAPI backend with no configuration
   changes.
@@ -39,8 +40,12 @@ The published site is a finite, read-only snapshot rather than the whole human g
 live upstream lookups from anywhere, deploy the FastAPI backend and frontend to an always-on
 cloud host (or expose the PC through a private tunnel); see `docs/ARCHITECTURE.md`.
 
-To refresh the published data, run the backend locally, warm the genes you want, regenerate
-the snapshot, then rebuild and publish the static site:
+To refresh the published data, run the backend locally and regenerate the snapshot.
+The snapshot builder now reads all 264 symbols from
+`frontend/data/disease-gene-index.ts`, resolves each through the live gene service, and
+fails rather than claiming a complete snapshot if any curated symbol cannot be resolved.
+It then fetches the full available gene details, ClinVar groups, disease associations,
+pathways, therapeutics and graph data before rebuilding and publishing:
 
 ```powershell
 # terminal 1, from backend\: live API on http://127.0.0.1:8000
