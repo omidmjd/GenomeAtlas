@@ -279,6 +279,28 @@ export function CancerDiseaseCatalog() {
       <p className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
         {visibleCancers.length} {visibleCancers.length === 1 ? "cancer category" : "cancer categories"} shown
       </p>
+      {activeDomain === "infertility" ? (
+        <section className="rounded-2xl border border-slate-200 bg-white/70 p-5 dark:border-slate-700 dark:bg-slate-900/50">
+          <p className="eyebrow">Infertility Genetics · Subcategory</p>
+          <h3 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">Male infertility</h3>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            ژنتیک ناباروری مردان: اختلالات کروموزومی و نواحی AZF، اختلالات اسپرم‌سازی، تحرک و مورفولوژی اسپرم، و علل انسدادی/هورمونی با زمینه ژنتیکی.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+              <h4 className="font-semibold">Chromosomal & Y-chromosome</h4>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Klinefelter syndrome (47,XXY), Y-chromosome microdeletions (AZFa, AZFb, AZFc), and selected sex-chromosome abnormalities.</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+              <h4 className="font-semibold">Monogenic causes</h4>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Selected genes include CFTR, AR, NR5A1, TEX11, SRY, DPY19L2, AURKC, CATSPER1 and DNAH1.</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            این فهرست، نقطه شروع دسته‌بندی است و پنل جامع یا توصیه تشخیصی محسوب نمی‌شود؛ ارتباط هر ژن باید بر اساس فنوتیپ، وراثت و شواهد معتبر ارزیابی شود.
+          </p>
+        </section>
+      ) : null}
       {visibleCancers.length > 0 ? (
         <div className="grid gap-4">
           {visibleCancers.map((cancer)=><CancerCard key={cancer.id} cancer={cancer}/>)}
