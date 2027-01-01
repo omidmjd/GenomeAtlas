@@ -18,7 +18,7 @@ export function GeneLink({ symbol, className, children, title }: Props) {
   const classes = className || "font-semibold text-teal-700 underline-offset-2 hover:underline dark:text-teal-300";
 
   return (
-    <Link href={`/infertility/${encodeURIComponent(normalized)}`} className={classes} title={title || `Open ${normalized} gene page`}>
+    <Link href={`/genes/${encodeURIComponent(normalized)}`} className={classes} title={title || `Open ${normalized} gene page`}>
       {label}
     </Link>
   );
