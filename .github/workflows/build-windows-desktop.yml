@@ -68,9 +68,15 @@ jobs:
                       time.sleep(2)
               if not ready:
                   raise RuntimeError("GenomeAtlas API did not become ready")
-              result = subprocess.run([sys.executable, "scripts/build_static_snapshot.py", "--sleep", "0.5"])
-              if result.returncode:
-                  raise SystemExit(result.returncode)
+              # Run the snapshot builder in this same Python process. On Windows,
+              # spawning a child process here can coincide with the in-process
+              # Uvicorn server becoming unavailable during the export.
+              sys.path.insert(0, str(Path.cwd()))
+              from scripts.build_static_snapshot import main as build_snapshot
+              sys.argv = ["build_static_snapshot.py", "--sleep", "0.5"]
+              result = build_snapshot()
+              if result:
+                  raise SystemExit(result)
           finally:
               server.should_exit = True
               thread.join(timeout=15)
