@@ -37,13 +37,9 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install -r backend/requirements.txt
 
       - name: Resolve and cache all disease-associated genes
-        working-directory: backend
+        run: python scripts/warm_disease_gene_cache.py
         env:
           PYTHONUNBUFFERED: "1"
-        run: |
-          GENES="$(python -c 'import json,re; from pathlib import Path; s=Path("../frontend/data/disease-gene-index.ts").read_text(); m=re.search(r"export\s+const\s+DISEASE_GENE_SYMBOLS\s*=\s*(\[[\s\S]*?\])\s+as\s+const",s); assert m, "Could not parse disease gene index"; print(" ".join(json.loads(m.group(1))))')"
-          test -n "$GENES"
-          python -m app.ingestion.refresh --warm $GENES
 
       - name: Start local API for snapshot export
         run: |
@@ -65,24 +61,7 @@ jobs:
         run: python scripts/build_static_snapshot.py --sleep 0.5
 
       - name: Verify offline gene snapshot coverage
-        run: |
-          python - <<'PY'
-          import json, re
-          from pathlib import Path
-          src = Path("frontend/data/disease-gene-index.ts").read_text()
-          match = re.search(r"export\s+const\s+DISEASE_GENE_SYMBOLS\s*=\s*(\[[\s\S]*?\])\s+as\s+const", src)
-          assert match, "Disease gene index could not be parsed"
-          symbols = json.loads(match.group(1))
-          index = json.loads(Path("frontend/public/api-snapshot/index.json").read_text())
-          aliases = {key.upper(): value for key, value in index["genes"]["by_alias"].items()}
-          missing = [symbol for symbol in symbols if symbol.upper() not in aliases]
-          if missing:
-              raise SystemExit(f"Offline snapshot is missing {len(missing)} curated genes: {', '.join(missing[:30])}")
-          missing_details = [symbol for symbol in symbols if not Path("frontend/public/api-snapshot/genes", aliases[symbol.upper()], "detail.json").is_file()]
-          if missing_details:
-              raise SystemExit(f"Offline snapshot is missing detail files for: {', '.join(missing_details[:30])}")
-          print(f"Verified {len(symbols)} disease-associated genes and their offline detail files.")
-          PY
+        run: python scripts/verify_offline_gene_snapshot.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
