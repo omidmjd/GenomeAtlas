@@ -178,8 +178,22 @@ class SnapshotBuilder:
                 f"snapshot was not written as complete. First failures: {preview}"
             )
 
-        genes = sorted(genes_by_ens.values(), key=lambda gene: gene["symbol"])
-        self.log(f"Fetching full detail + variants + diseases + pathways + graph for {len(genes)} genes...")
+        # Keep the complete genome-wide gene directory for offline search,
+        # but fetch deep per-gene records only for the curated disease gene set.
+        # Fetching 7+ endpoints for every row in the genome database made the
+        # Pages/Windows snapshot effectively unfinishable.
+        directory_genes = sorted(genes_by_ens.values(), key=lambda gene: gene["symbol"])
+        curated_ensembl_ids = set(preloaded_gene_details)
+        genes = [g for g in directory_genes if g["ensembl_id"] in curated_ensembl_ids]
+        self.write("gene_directory.json", {
+            "total": len(directory_genes),
+            "items": directory_genes,
+            "deep_snapshot_symbols": sorted(g["symbol"] for g in genes),
+        })
+        self.log(
+            f"Genome directory: {len(directory_genes)} genes; "
+            f"building deep offline records for {len(genes)} curated disease genes..."
+        )
 
         gene_details: dict[str, dict[str, Any]] = dict(preloaded_gene_details)
         variant_uids: set[str] = set()
@@ -332,7 +346,7 @@ class SnapshotBuilder:
                 "chromosomes": len(chrom_names),
                 "cytobands": sum(len(c.get("bands") or []) for c in chromosome_details),
                 "chromosome_genes": sum(int(c.get("gene_count") or 0) for c in chromosome_details),
-                "genes": len(genes),
+                "genes": len(directory_genes),
                 "variants": len(saved_variants),
                 "gene_variant_links": gene_variant_links,
                 "diseases": len(disease_items),
@@ -371,7 +385,7 @@ class SnapshotBuilder:
                     "biotype": g.get("biotype"),
                     "aliases": g.get("aliases") or [],
                 }
-                for g in gene_details.values()
+                for g in directory_genes
             ],
             "diseases": [{"id": d["id"], "name": d["name"], "source": d.get("source")} for d in sorted(disease_items, key=lambda x: (x["name"] or "").lower())],
             "pathways": [
