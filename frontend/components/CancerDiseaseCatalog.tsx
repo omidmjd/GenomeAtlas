@@ -168,6 +168,157 @@ const cancers: Cancer[] = [
   }
 ];
 
+
+const additionalCatalogues: Record<"gynecology" | "head-neck" | "brain" | "infertility", Cancer[]> = {
+  gynecology: [
+    { id:"ovarian-genomic", name:"Ovarian / fallopian tube cancer", subtitle:"High-grade serous, endometrioid, clear-cell and mucinous carcinomas", histologies:["High-grade serous carcinoma","Endometrioid and clear-cell carcinoma","Mucinous ovarian carcinoma"], groups:[
+      {title:"Hereditary susceptibility and homologous recombination",note:"Germline predisposition genes; tumour HRD and germline status are related but not interchangeable.",genes:[
+        {symbol:"BRCA1",role:"High-penetrance hereditary ovarian cancer; homologous recombination repair",context:"Predisposition"},{symbol:"BRCA2",role:"High-penetrance hereditary ovarian cancer; homologous recombination repair",context:"Predisposition"},{symbol:"RAD51C",role:"Moderate-risk ovarian cancer susceptibility",context:"Predisposition"},{symbol:"RAD51D",role:"Ovarian cancer susceptibility; homologous recombination repair",context:"Predisposition"},{symbol:"BRIP1",role:"Ovarian cancer susceptibility gene",context:"Predisposition"},{symbol:"PALB2",role:"DNA repair; risk varies by cancer type and family history",context:"Predisposition"},{symbol:"ATM",role:"DNA damage response; moderate-risk context",context:"Predisposition"}
+      ]},
+      {title:"Tumour drivers and predictive biomarkers",note:"Somatic alterations and biomarkers; interpret by histology and validated assay.",genes:[
+        {symbol:"TP53",role:"Near-universal driver in high-grade serous ovarian carcinoma",context:"Somatic"},{symbol:"CCNE1",role:"Amplification in a subset of high-grade serous carcinoma",context:"Somatic"},{symbol:"NF1",role:"RAS pathway alteration in ovarian carcinoma subsets",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K pathway; enriched in selected histologies",context:"Somatic"},{symbol:"ARID1A",role:"Chromatin remodelling; common in clear-cell/endometrioid subtypes",context:"Somatic"},{symbol:"KRAS",role:"RAS pathway; mucinous and low-grade serous contexts",context:"Somatic"},{symbol:"BRAF",role:"MAPK pathway; low-grade serous subset",context:"Somatic"}
+      ]},
+      {title:"Lynch syndrome",note:"MMR genes are relevant to inherited risk and tumour MSI/MMR testing.",genes:[
+        {symbol:"MLH1",role:"Mismatch repair; Lynch syndrome",context:"Both"},{symbol:"MSH2",role:"Mismatch repair; Lynch syndrome",context:"Both"},{symbol:"MSH6",role:"Mismatch repair; Lynch syndrome",context:"Both"},{symbol:"PMS2",role:"Mismatch repair; Lynch syndrome",context:"Both"},{symbol:"EPCAM",role:"3′ deletions can silence MSH2",context:"Predisposition"}
+      ]}
+    ]},
+    {id:"endometrial-genomic",name:"Endometrial cancer",subtitle:"Endometrioid, serous, clear-cell and carcinosarcoma molecular groups",histologies:["POLE-ultramutated","Mismatch-repair deficient / MSI-high","p53-abnormal","NSMP"],groups:[
+      {title:"Molecular classification and tumour drivers",note:"Molecular classes are based on integrated pathology and molecular testing, not one gene alone.",genes:[
+        {symbol:"POLE",role:"Exonuclease-domain mutations define POLE-ultramutated subgroup",context:"Somatic"},{symbol:"TP53",role:"p53-abnormal molecular subgroup; frequent in serous carcinoma",context:"Somatic"},{symbol:"PTEN",role:"PI3K pathway tumour suppressor; frequent in endometrioid carcinoma",context:"Both"},{symbol:"PIK3CA",role:"PI3K pathway driver",context:"Somatic"},{symbol:"PIK3R1",role:"PI3K pathway alteration",context:"Somatic"},{symbol:"ARID1A",role:"Chromatin remodelling",context:"Somatic"},{symbol:"KRAS",role:"RAS/MAPK pathway",context:"Somatic"},{symbol:"CTNNB1",role:"WNT/β-catenin pathway; subset of endometrioid tumours",context:"Somatic"}
+      ]},
+      {title:"Hereditary predisposition and MMR",note:"Established inherited endometrial cancer syndromes include Lynch syndrome and PTEN hamartoma tumour syndrome.",genes:[
+        {symbol:"MLH1",role:"Lynch syndrome; mismatch repair",context:"Predisposition"},{symbol:"MSH2",role:"Lynch syndrome; mismatch repair",context:"Predisposition"},{symbol:"MSH6",role:"Lynch syndrome; mismatch repair",context:"Predisposition"},{symbol:"PMS2",role:"Lynch syndrome; mismatch repair",context:"Predisposition"},{symbol:"EPCAM",role:"MSH2 silencing through 3′ deletions",context:"Predisposition"},{symbol:"PTEN",role:"PTEN hamartoma tumour syndrome",context:"Predisposition"}
+      ]}
+    ]},
+    {id:"cervical-genomic",name:"Cervical cancer",subtitle:"Squamous-cell carcinoma and adenocarcinoma",histologies:["HPV-associated squamous-cell carcinoma","HPV-associated adenocarcinoma","HPV-independent adenocarcinoma"],groups:[
+      {title:"Somatic alterations",note:"HPV oncogene activity is central in most cervical cancers; host-gene alterations vary by histology and HPV status.",genes:[
+        {symbol:"PIK3CA",role:"Common PI3K pathway alteration",context:"Somatic"},{symbol:"EP300",role:"Chromatin and transcriptional regulation",context:"Somatic"},{symbol:"FBXW7",role:"NOTCH and cell-cycle regulation",context:"Somatic"},{symbol:"PTEN",role:"PI3K pathway tumour suppressor",context:"Somatic"},{symbol:"KRAS",role:"RAS pathway; subset of adenocarcinoma",context:"Somatic"},{symbol:"ERBB2",role:"Amplification/activation in a subset",context:"Somatic"},{symbol:"STK11",role:"Altered in selected HPV-independent gastric-type tumours",context:"Somatic"},{symbol:"TP53",role:"Alterations enriched in selected HPV-independent subtypes",context:"Somatic"}
+      ]},
+      {title:"Rare inherited contexts",note:"No single common high-penetrance cervical cancer gene; evaluate hereditary syndromes based on personal/family history.",genes:[
+        {symbol:"STK11",role:"Peutz–Jeghers syndrome; rare cervical gastric-type adenocarcinoma association",context:"Predisposition"},{symbol:"DICER1",role:"Rare cervical embryonal rhabdomyosarcoma predisposition context",context:"Predisposition"}
+      ]}
+    ]},
+    {id:"vulvar-vaginal-genomic",name:"Vulvar and vaginal cancers",subtitle:"Squamous-cell carcinoma and rare HPV-independent subtypes",histologies:["HPV-associated squamous carcinoma","HPV-independent differentiated pathway","Rare vaginal clear-cell carcinoma"],groups:[
+      {title:"Tumour pathways",note:"Molecular patterns differ between HPV-associated and HPV-independent disease.",genes:[
+        {symbol:"TP53",role:"Alteration in HPV-independent pathway",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle control; p16 overexpression can be an HPV surrogate",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K pathway",context:"Somatic"},{symbol:"NOTCH1",role:"Squamous differentiation",context:"Somatic"},{symbol:"FAT1",role:"Cell adhesion and Hippo signalling",context:"Somatic"}
+      ]},
+      {title:"Rare hereditary contexts",note:"These are uncommon syndrome associations, not routine screening genes for all patients.",genes:[
+        {symbol:"DICER1",role:"Rare association with embryonal rhabdomyosarcoma of cervix/vagina",context:"Predisposition"},{symbol:"PTEN",role:"PTEN hamartoma tumour syndrome; assess broader phenotype",context:"Predisposition"}
+      ]}
+    ]}
+  ],
+  "head-neck": [
+    {id:"thyroid-genomic",name:"Thyroid cancer",subtitle:"Papillary, follicular, medullary and anaplastic thyroid carcinoma",histologies:["Papillary thyroid carcinoma","Follicular thyroid carcinoma","Medullary thyroid carcinoma","Anaplastic thyroid carcinoma"],groups:[
+      {title:"Differentiated thyroid cancer drivers",note:"Alterations are subtype-specific; fusion testing and mutation testing depend on clinical context.",genes:[
+        {symbol:"BRAF",role:"BRAF V600E and MAPK pathway; papillary and anaplastic subsets",context:"Somatic"},{symbol:"RAS",role:"RAS-family pathway alterations in follicular-patterned tumours (gene-level assay specifies HRAS/KRAS/NRAS)",context:"Somatic"},{symbol:"RET",role:"RET fusions in papillary thyroid carcinoma",context:"Somatic"},{symbol:"NTRK1",role:"NTRK fusion in a subset of thyroid cancers",context:"Somatic"},{symbol:"NTRK3",role:"NTRK fusion in a subset of thyroid cancers",context:"Somatic"},{symbol:"TERT",role:"Promoter mutations associated with aggressive behaviour in selected subtypes",context:"Somatic"},{symbol:"TP53",role:"Progression-associated alteration, especially anaplastic disease",context:"Somatic"}
+      ]},
+      {title:"Medullary thyroid cancer and inherited syndromes",note:"Germline RET testing is central in medullary thyroid carcinoma; evaluate MEN2 and family history.",genes:[
+        {symbol:"RET",role:"Germline MEN2 / familial medullary thyroid carcinoma; somatic driver also occurs",context:"Both"},{symbol:"DICER1",role:"Familial non-medullary thyroid tumour predisposition in selected syndrome contexts",context:"Predisposition"},{symbol:"PTEN",role:"PTEN hamartoma tumour syndrome",context:"Predisposition"},{symbol:"APC",role:"Familial adenomatous polyposis; cribriform-morular papillary thyroid carcinoma",context:"Predisposition"},{symbol:"CHEK2",role:"Reported susceptibility; not a stand-alone indication",context:"Predisposition"}
+      ]}
+    ]},
+    {id:"oral-pharyngeal-genomic",name:"Oral cavity and oropharyngeal cancer",subtitle:"Head and neck squamous-cell carcinoma (HNSCC)",histologies:["Oral cavity squamous-cell carcinoma","HPV-associated oropharyngeal carcinoma","HPV-negative HNSCC"],groups:[
+      {title:"Somatic drivers and pathways",note:"HPV status changes the molecular landscape; viral E6/E7 are not human genes and are not listed as genes.",genes:[
+        {symbol:"TP53",role:"Major tumour suppressor, especially HPV-negative disease",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle control",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K pathway activation",context:"Somatic"},{symbol:"NOTCH1",role:"Squamous differentiation and tumour suppression",context:"Somatic"},{symbol:"FAT1",role:"Cell adhesion / Hippo pathway",context:"Somatic"},{symbol:"CASP8",role:"Apoptosis pathway alteration",context:"Somatic"},{symbol:"HRAS",role:"RAS pathway; subset of oral cavity cancers",context:"Somatic"},{symbol:"EGFR",role:"Receptor tyrosine kinase pathway and amplification",context:"Somatic"},{symbol:"NSD1",role:"Chromatin regulation; subset of HPV-negative HNSCC",context:"Somatic"}
+      ]},
+      {title:"Rare inherited susceptibility",note:"Inherited cancer predisposition is uncommon; assess syndromic context rather than treating common somatic drivers as germline genes.",genes:[
+        {symbol:"CDKN2A",role:"Rare familial melanoma/pancreatic cancer syndrome; not a general HNSCC panel gene",context:"Predisposition"},{symbol:"TP53",role:"Li-Fraumeni syndrome; rare head/neck tumour context",context:"Predisposition"},{symbol:"FANCA",role:"Fanconi anaemia; markedly increased head and neck SCC risk",context:"Predisposition"}
+      ]}
+    ]},
+    {id:"laryngeal-hypopharyngeal-genomic",name:"Laryngeal and hypopharyngeal cancer",subtitle:"Squamous-cell carcinomas of the larynx and hypopharynx",histologies:["Glottic and supraglottic SCC","Hypopharyngeal SCC"],groups:[
+      {title:"Somatic molecular alterations",note:"Mostly somatic pathway alterations; tobacco exposure and HPV status influence tumour biology.",genes:[
+        {symbol:"TP53",role:"Common tumour-suppressor alteration",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle regulation",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K pathway",context:"Somatic"},{symbol:"FAT1",role:"Cell adhesion and Hippo signalling",context:"Somatic"},{symbol:"NOTCH1",role:"Squamous differentiation",context:"Somatic"},{symbol:"EGFR",role:"Receptor tyrosine kinase signalling",context:"Somatic"},{symbol:"NFE2L2",role:"Oxidative stress response pathway",context:"Somatic"}
+      ]}
+    ]},
+    {id:"salivary-genomic",name:"Salivary gland cancers",subtitle:"Mucoepidermoid, adenoid cystic and secretory carcinomas",histologies:["Mucoepidermoid carcinoma","Adenoid cystic carcinoma","Secretory carcinoma"],groups:[
+      {title:"Defining and recurrent molecular events",note:"Fusion events can be diagnostically important; confirm with validated RNA/DNA assays.",genes:[
+        {symbol:"CRTC1",role:"CRTC1::MAML2 fusion partner in mucoepidermoid carcinoma",context:"Somatic"},{symbol:"MAML2",role:"MAML2 fusion partner in mucoepidermoid carcinoma",context:"Somatic"},{symbol:"MYB",role:"MYB::NFIB fusion / activation in adenoid cystic carcinoma",context:"Somatic"},{symbol:"NFIB",role:"Fusion partner in adenoid cystic carcinoma",context:"Somatic"},{symbol:"ETV6",role:"ETV6::NTRK3 fusion in secretory carcinoma",context:"Somatic"},{symbol:"NTRK3",role:"Actionable fusion partner in secretory carcinoma",context:"Somatic"},{symbol:"NOTCH1",role:"Alteration in subsets of adenoid cystic carcinoma",context:"Somatic"},{symbol:"KIT",role:"Expression/alteration reported in adenoid cystic carcinoma; not uniformly actionable",context:"Somatic"}
+      ]}
+    ]},
+    {id:"nasopharyngeal-genomic",name:"Nasopharyngeal carcinoma",subtitle:"EBV-associated non-keratinizing and other nasopharyngeal carcinomas",histologies:["Non-keratinizing NPC","Keratinizing SCC"],groups:[
+      {title:"Tumour-associated genes",note:"EBV biology is central in endemic non-keratinizing NPC; circulating EBV DNA is not a host gene.",genes:[
+        {symbol:"TP53",role:"Tumour-suppressor alteration",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle regulation",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K pathway",context:"Somatic"},{symbol:"NF-kB",role:"Pathway-level activation (not a single gene symbol)",context:"Somatic"},{symbol:"CYLD",role:"NF-κB pathway regulator",context:"Somatic"},{symbol:"KMT2D",role:"Chromatin regulation",context:"Somatic"},{symbol:"B2M",role:"Antigen presentation / immune escape",context:"Somatic"}
+      ]}
+    ]}
+  ],
+  brain: [
+    {id:"diffuse-glioma-genomic",name:"Diffuse gliomas and glioblastoma",subtitle:"Adult and paediatric diffuse glioma molecular groups",histologies:["Astrocytoma, IDH-mutant","Oligodendroglioma, IDH-mutant and 1p/19q-codeleted","Glioblastoma, IDH-wildtype","Diffuse midline glioma, H3 K27-altered"],groups:[
+      {title:"Astrocytoma and oligodendroglioma",note:"Integrated diagnosis requires histology plus IDH status, 1p/19q status and other defining markers.",genes:[
+        {symbol:"IDH1",role:"Defining mutation in many IDH-mutant diffuse gliomas",context:"Somatic"},{symbol:"IDH2",role:"Alternative IDH-mutant glioma driver",context:"Somatic"},{symbol:"ATRX",role:"Alteration supports astrocytoma lineage in context",context:"Somatic"},{symbol:"TP53",role:"Common co-alteration in IDH-mutant astrocytoma",context:"Somatic"},{symbol:"CIC",role:"Frequently altered in oligodendroglioma",context:"Somatic"},{symbol:"FUBP1",role:"Frequently altered in oligodendroglioma",context:"Somatic"},{symbol:"TERT",role:"Promoter mutation common in oligodendroglioma and glioblastoma",context:"Somatic"},{symbol:"CDKN2A",role:"Homozygous deletion contributes to grading of IDH-mutant astrocytoma",context:"Somatic"},{symbol:"CDKN2B",role:"Often co-deleted with CDKN2A",context:"Somatic"}
+      ]},
+      {title:"Glioblastoma and paediatric high-grade glioma",note:"Molecular features are interpreted with age, location and methylation class.",genes:[
+        {symbol:"EGFR",role:"Amplification and EGFRvIII in a subset of glioblastoma",context:"Somatic"},{symbol:"PTEN",role:"PI3K pathway tumour suppressor",context:"Somatic"},{symbol:"NF1",role:"RAS pathway tumour suppressor",context:"Somatic"},{symbol:"PDGFRA",role:"Amplification/activation in selected high-grade gliomas",context:"Somatic"},{symbol:"H3-3A",role:"H3 G34 alteration in diffuse hemispheric glioma",context:"Somatic"},{symbol:"H3C2",role:"Histone H3 K27 alteration in selected midline gliomas",context:"Somatic"},{symbol:"ACVR1",role:"Altered in a subset of diffuse midline glioma",context:"Somatic"},{symbol:"ATRX",role:"Chromatin and telomere maintenance",context:"Somatic"}
+      ]}
+    ]},
+    {id:"meningioma-genomic",name:"Meningioma",subtitle:"Meningioma molecular subgroups and higher-grade progression",histologies:["NF2-altered","AKT1/TRAF7/KLF4-associated","SMARCE1/BAP1-associated subtypes"],groups:[
+      {title:"Recurrent somatic drivers",note:"Molecular drivers vary by location, histology and grade.",genes:[
+        {symbol:"NF2",role:"Common tumour-suppressor alteration",context:"Somatic"},{symbol:"AKT1",role:"AKT1 E17K in a subset",context:"Somatic"},{symbol:"TRAF7",role:"Recurrent alteration, often with KLF4",context:"Somatic"},{symbol:"KLF4",role:"KLF4 K409Q in secretory meningioma context",context:"Somatic"},{symbol:"SMO",role:"Hedgehog pathway driver in a subset",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K pathway",context:"Somatic"},{symbol:"POLR2A",role:"Molecular subset marker/driver",context:"Somatic"},{symbol:"TERT",role:"Promoter mutation associated with aggressive progression",context:"Somatic"},{symbol:"CDKN2A",role:"Homozygous deletion associated with CNS WHO grade 3",context:"Somatic"}
+      ]},
+      {title:"Inherited predisposition and rare subtypes",note:"Consider germline evaluation in young age, multiple tumours or syndromic features.",genes:[
+        {symbol:"NF2",role:"Neurofibromatosis type 2-related schwannomatosis",context:"Predisposition"},{symbol:"SMARCE1",role:"Familial clear-cell meningioma predisposition",context:"Predisposition"},{symbol:"BAP1",role:"BAP1 tumour predisposition; rhabdoid meningioma context",context:"Predisposition"}
+      ]}
+    ]},
+    {id:"medulloblastoma-genomic",name:"Medulloblastoma",subtitle:"WNT-activated, SHH-activated and non-WNT/non-SHH molecular groups",histologies:["WNT-activated","SHH-activated, TP53-wildtype or mutant","Group 3 / Group 4 (non-WNT/non-SHH)"],groups:[
+      {title:"Molecular subgroup drivers",note:"Subgroup assignment and risk stratification require integrated molecular testing.",genes:[
+        {symbol:"CTNNB1",role:"WNT pathway activation",context:"Somatic"},{symbol:"APC",role:"WNT pathway; germline FAP can predispose",context:"Both"},{symbol:"PTCH1",role:"SHH pathway driver",context:"Both"},{symbol:"SUFU",role:"SHH pathway tumour suppressor; germline predisposition in selected cases",context:"Both"},{symbol:"SMO",role:"SHH pathway activation",context:"Somatic"},{symbol:"TP53",role:"Alteration defines high-risk subset of SHH medulloblastoma",context:"Somatic"},{symbol:"MYC",role:"Amplification in a subset, especially Group 3",context:"Somatic"},{symbol:"MYCN",role:"Amplification in SHH and non-WNT/non-SHH subsets",context:"Somatic"},{symbol:"KDM6A",role:"Chromatin regulator altered in a subset",context:"Somatic"}
+      ]}
+    ]},
+    {id:"ependymoma-genomic",name:"Ependymoma",subtitle:"Supratentorial, posterior fossa and spinal molecular groups",histologies:["ZFTA fusion-positive","YAP1 fusion-positive","Posterior fossa PFA/PFB","Spinal ependymoma"],groups:[
+      {title:"Fusion and molecular-group markers",note:"Fusion and methylation-class assessment are often more informative than a single point mutation.",genes:[
+        {symbol:"ZFTA",role:"ZFTA fusion defines a major supratentorial subgroup",context:"Somatic"},{symbol:"RELA",role:"Common ZFTA::RELA fusion partner",context:"Somatic"},{symbol:"YAP1",role:"Fusion-defined supratentorial subgroup",context:"Somatic"},{symbol:"NF2",role:"Altered in a subset of spinal ependymomas",context:"Somatic"},{symbol:"MYCN",role:"Amplification in aggressive spinal ependymoma subset",context:"Somatic"},{symbol:"EZHIP",role:"Overexpression associated with posterior fossa group A",context:"Somatic"}
+      ]}
+    ]}
+  ],
+  infertility: [
+    {id:"male-azoospermia-genomic",name:"Male infertility · Azoospermia",subtitle:"Non-obstructive azoospermia and selected obstructive causes",histologies:["Spermatogenic failure","Y-chromosome AZF microdeletions","Congenital bilateral absence of vas deferens"],groups:[
+      {title:"Chromosomal and Y-chromosome causes",note:"Karyotype and validated Y-chromosome microdeletion testing are distinct from single-gene sequencing.",genes:[
+        {symbol:"SRY",role:"Sex development; selected 46,XX testicular DSD contexts",context:"Germline"},{symbol:"TSPY1",role:"Y-chromosome gene cluster; spermatogenic biology (not a standalone routine monogenic test)",context:"Germline"},{symbol:"USP9Y",role:"AZFa region; deletion can be associated with severe spermatogenic failure",context:"Germline"},{symbol:"DDX3Y",role:"AZFa region; spermatogenesis",context:"Germline"},{symbol:"RBMY1",role:"AZFb region; spermatogenesis",context:"Germline"},{symbol:"DAZ",role:"AZFc region; germ-cell development",context:"Germline"}
+      ]},
+      {title:"Monogenic causes",note:"Select genes by phenotype, semen profile, hormones and examination; many rare-gene associations require specialist interpretation.",genes:[
+        {symbol:"TEX11",role:"Meiotic arrest and non-obstructive azoospermia",context:"Germline"},{symbol:"NR5A1",role:"46,XY DSD and spermatogenic failure spectrum",context:"Germline"},{symbol:"DMRT1",role:"Testis development and spermatogenic failure",context:"Germline"},{symbol:"AR",role:"Androgen insensitivity spectrum",context:"Germline"},{symbol:"M1AP",role:"Meiotic arrest / spermatogenic failure",context:"Germline"},{symbol:"MEI1",role:"Meiotic failure",context:"Germline"},{symbol:"SYCE1",role:"Synaptonemal complex; meiotic arrest",context:"Germline"},{symbol:"STAG3",role:"Meiotic cohesin; spermatogenic failure",context:"Germline"},{symbol:"FANCM",role:"Meiotic recombination; selected spermatogenic failure",context:"Germline"}
+      ]}
+    ]},
+    {id:"male-obstructive-genomic",name:"Male infertility · Obstructive azoospermia",subtitle:"Congenital absence of vas deferens and CFTR-related disease",histologies:["CBAVD","CFTR-related disorder"],groups:[
+      {title:"Established gene association",note:"CFTR testing should include appropriate variant interpretation and partner testing where reproductive planning requires it.",genes:[
+        {symbol:"CFTR",role:"Biallelic pathogenic variants cause cystic fibrosis; selected variants cause CBAVD",context:"Germline"}
+      ]}
+    ]},
+    {id:"male-sperm-morphology-genomic",name:"Male infertility · Sperm morphology disorders",subtitle:"Globozoospermia, macrozoospermia and related monomorphic sperm defects",histologies:["Globozoospermia","Macrozoospermia","Multiple morphological abnormalities of the sperm flagella"],groups:[
+      {title:"Phenotype-associated genes",note:"Strong phenotype-to-gene matching is essential; not every abnormal morphology has a monogenic cause.",genes:[
+        {symbol:"DPY19L2",role:"Major cause of autosomal recessive globozoospermia",context:"Germline"},{symbol:"SPATA16",role:"Globozoospermia in a subset",context:"Germline"},{symbol:"AURKC",role:"Macrozoospermia with large-headed, often polyploid sperm",context:"Germline"},{symbol:"SUN5",role:"Acephalic spermatozoa syndrome",context:"Germline"},{symbol:"PMFBP1",role:"Acephalic spermatozoa syndrome",context:"Germline"},{symbol:"ACTL7A",role:"Sperm head/acrosome abnormalities",context:"Germline"}
+      ]}
+    ]},
+    {id:"male-asthenozoospermia-genomic",name:"Male infertility · Asthenozoospermia and flagellar disorders",subtitle:"Immotile cilia and multiple morphological abnormalities of the sperm flagella",histologies:["Primary ciliary dyskinesia","MMAF","Severe isolated asthenozoospermia"],groups:[
+      {title:"Cilia and flagella genes",note:"Biallelic variants in motile-cilia genes can cause respiratory PCD and male infertility; phenotype varies by gene.",genes:[
+        {symbol:"DNAH1",role:"MMAF and severe asthenozoospermia",context:"Germline"},{symbol:"CFAP43",role:"Sperm flagellar structural defect / MMAF",context:"Germline"},{symbol:"CFAP44",role:"Sperm flagellar structural defect / MMAF",context:"Germline"},{symbol:"CATSPER1",role:"Sperm calcium channel; impaired hyperactivation",context:"Germline"},{symbol:"CATSPER2",role:"Sperm calcium channel; male infertility",context:"Germline"},{symbol:"TTC29",role:"Flagellar assembly and motility",context:"Germline"},{symbol:"DNAH5",role:"Primary ciliary dyskinesia; male infertility from ciliary dysfunction",context:"Germline"},{symbol:"DNAI1",role:"Primary ciliary dyskinesia",context:"Germline"},{symbol:"CFAP300",role:"Primary ciliary dyskinesia",context:"Germline"}
+      ]}
+    ]},
+    {id:"male-endocrine-genomic",name:"Male infertility · Hypogonadotropic hypogonadism",subtitle:"Congenital GnRH deficiency and disorders of gonadal development",histologies:["Kallmann syndrome","Normosmic congenital hypogonadotropic hypogonadism","Selected 46,XY DSD"],groups:[
+      {title:"GnRH and pituitary axis genes",note:"Use endocrine phenotype, olfaction, pubertal history and inheritance to guide testing.",genes:[
+        {symbol:"ANOS1",role:"X-linked Kallmann syndrome",context:"Germline"},{symbol:"FGFR1",role:"Kallmann syndrome / congenital hypogonadotropic hypogonadism",context:"Germline"},{symbol:"GNRHR",role:"Normosmic congenital hypogonadotropic hypogonadism",context:"Germline"},{symbol:"GNRH1",role:"Congenital GnRH deficiency",context:"Germline"},{symbol:"KISS1R",role:"GnRH activation pathway; hypogonadotropic hypogonadism",context:"Germline"},{symbol:"TAC3",role:"Neurokinin B pathway",context:"Germline"},{symbol:"TACR3",role:"Neurokinin B receptor pathway",context:"Germline"},{symbol:"CHD7",role:"CHARGE syndrome / Kallmann spectrum",context:"Germline"},{symbol:"PROKR2",role:"Kallmann syndrome and GnRH deficiency",context:"Germline"}
+      ]}
+    ]}
+  ]
+};
+
+const allCatalogueRecords: Cancer[] = [
+  ...cancers,
+  ...additionalCatalogues.gynecology,
+  ...additionalCatalogues["head-neck"],
+  ...additionalCatalogues.brain,
+  ...additionalCatalogues.infertility,
+];
+
+const catalogueDomain: Record<string, DiseaseDomain> = {
+  kidney:"urology", bladder:"urology", prostate:"urology", testis:"urology",
+  esophageal:"gastrointestinal", gastric:"gastrointestinal", colorectal:"gastrointestinal",
+  liver:"gastrointestinal", pancreatic:"gastrointestinal", biliary:"gastrointestinal",
+  "small-bowel":"gastrointestinal", anal:"gastrointestinal",
+  "ovarian-genomic":"gynecology", "endometrial-genomic":"gynecology", "cervical-genomic":"gynecology", "vulvar-vaginal-genomic":"gynecology",
+  "thyroid-genomic":"head-neck", "oral-pharyngeal-genomic":"head-neck", "laryngeal-hypopharyngeal-genomic":"head-neck", "salivary-genomic":"head-neck", "nasopharyngeal-genomic":"head-neck",
+  "diffuse-glioma-genomic":"brain", "meningioma-genomic":"brain", "medulloblastoma-genomic":"brain", "ependymoma-genomic":"brain",
+  "male-azoospermia-genomic":"infertility", "male-obstructive-genomic":"infertility", "male-sperm-morphology-genomic":"infertility", "male-asthenozoospermia-genomic":"infertility", "male-endocrine-genomic":"infertility"
+};
+
 function CancerCard({ cancer }: { cancer: Cancer }) {
   const [query, setQuery] = useState("");
   const allGenes = cancer.groups.flatMap((g) => g.genes);
@@ -208,11 +359,12 @@ const diseaseDomains: { id: DiseaseDomain; label: string; fa: string; descriptio
   { id: "infertility", label: "Infertility Genetics", fa: "ژنتیک ناباروری", description: "Genetic causes of male and female infertility, including chromosomal, monogenic and spermatogenesis-related disorders." },
 ];
 
-const domainForCancer: Record<string, Exclude<DiseaseDomain, "all" | "gynecology" | "head-neck" | "brain" | "infertility">> = {
+const domainForCancer: Record<string, DiseaseDomain> = {
   kidney: "urology", bladder: "urology", prostate: "urology", testis: "urology",
   esophageal: "gastrointestinal", gastric: "gastrointestinal", colorectal: "gastrointestinal",
   liver: "gastrointestinal", pancreatic: "gastrointestinal", biliary: "gastrointestinal",
   "small-bowel": "gastrointestinal", anal: "gastrointestinal",
+  ...Object.fromEntries(Object.entries(catalogueDomain).filter(([id]) => !["kidney","bladder","prostate","testis","esophageal","gastric","colorectal","liver","pancreatic","biliary","small-bowel","anal"].includes(id))),
 };
 
 export function CancerDiseaseCatalog() {
@@ -220,7 +372,7 @@ export function CancerDiseaseCatalog() {
   const [activeDomain, setActiveDomain] = useState<DiseaseDomain>("all");
   const visibleCancers = useMemo(() => {
     const q = catalogQuery.trim().toLowerCase();
-    return cancers.filter((cancer) => {
+    return allCatalogueRecords.filter((cancer) => {
       if (activeDomain !== "all" && domainForCancer[cancer.id] !== activeDomain) return false;
       if (!q) return true;
       const searchable = [
@@ -235,7 +387,7 @@ export function CancerDiseaseCatalog() {
   }, [catalogQuery, activeDomain]);
 
   const selectedDomain = diseaseDomains.find((domain) => domain.id === activeDomain)!;
-  const domainHasDedicatedCatalogue = activeDomain === "all" || activeDomain === "urology" || activeDomain === "gastrointestinal";
+  const domainHasDedicatedCatalogue = true;
 
   return (
     <section className="space-y-4">
@@ -272,35 +424,13 @@ export function CancerDiseaseCatalog() {
           className="input-base pl-10"
           value={catalogQuery}
           onChange={(event) => setCatalogQuery(event.target.value)}
-          placeholder="Search cancer, histology or gene (e.g. colorectal, RCC, BRCA2)…"
+          placeholder="Search disease, histology or gene (e.g. colorectal, RCC, BRCA2, DPY19L2)…"
           aria-label="Search genomic diseases, cancers and genes"
         />
       </label>
       <p className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
-        {visibleCancers.length} {visibleCancers.length === 1 ? "cancer category" : "cancer categories"} shown
+        {visibleCancers.length} {visibleCancers.length === 1 ? "disease record" : "disease records"} shown
       </p>
-      {activeDomain === "infertility" ? (
-        <section className="rounded-2xl border border-slate-200 bg-white/70 p-5 dark:border-slate-700 dark:bg-slate-900/50">
-          <p className="eyebrow">Infertility Genetics · Subcategory</p>
-          <h3 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">Male infertility</h3>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            ژنتیک ناباروری مردان: اختلالات کروموزومی و نواحی AZF، اختلالات اسپرم‌سازی، تحرک و مورفولوژی اسپرم، و علل انسدادی/هورمونی با زمینه ژنتیکی.
-          </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-              <h4 className="font-semibold">Chromosomal & Y-chromosome</h4>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Klinefelter syndrome (47,XXY), Y-chromosome microdeletions (AZFa, AZFb, AZFc), and selected sex-chromosome abnormalities.</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-              <h4 className="font-semibold">Monogenic causes</h4>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Selected genes include CFTR, AR, NR5A1, TEX11, SRY, DPY19L2, AURKC, CATSPER1 and DNAH1.</p>
-            </div>
-          </div>
-          <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            این فهرست، نقطه شروع دسته‌بندی است و پنل جامع یا توصیه تشخیصی محسوب نمی‌شود؛ ارتباط هر ژن باید بر اساس فنوتیپ، وراثت و شواهد معتبر ارزیابی شود.
-          </p>
-        </section>
-      ) : null}
       {visibleCancers.length > 0 ? (
         <div className="grid gap-4">
           {visibleCancers.map((cancer)=><CancerCard key={cancer.id} cancer={cancer}/>)}
@@ -309,7 +439,7 @@ export function CancerDiseaseCatalog() {
         <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">
           <Dna size={24} className="mx-auto text-teal-600 dark:text-teal-400"/>
           <h3 className="mt-3 font-semibold text-slate-800 dark:text-slate-100">
-            {domainHasDedicatedCatalogue ? "No matching genomic cancer found" : "Catalogue expansion required"}
+            {domainHasDedicatedCatalogue ? "No matching genomic disease or gene found" : "Catalogue expansion required"}
           </h3>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
             {domainHasDedicatedCatalogue
