@@ -178,6 +178,9 @@ export default function Dashboard() {
               <Link href="/chromosomes" className="btn-secondary">
                 <Layers size={16} /> Explore chromosomes
               </Link>
+              <Link href="/genes" className="btn-secondary">
+                <Dna size={16} /> Browse disease-linked genes
+              </Link>
               <GeneLink symbol="BRCA1" className="btn-secondary">
                 <Dna size={16} /> Open a gene page
               </GeneLink>
