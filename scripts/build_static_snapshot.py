@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sqlite3
 import sys
@@ -65,11 +66,12 @@ def canonicalize_links(value: Any) -> Any:
 
 
 class SnapshotBuilder:
-    def __init__(self, api: str, db_path: Path, out_dir: Path, pause: float) -> None:
+    def __init__(self, api: str, db_path: Path, out_dir: Path, pause: float, disease_genes_file: Path) -> None:
         self.api = api.rstrip("/")
         self.db_path = db_path
         self.out_dir = out_dir
         self.pause = pause
+        self.disease_genes_file = disease_genes_file
         self.client = httpx.Client(base_url=self.api, timeout=150.0, follow_redirects=True)
         self.files = 0
         self.bytes = 0
@@ -128,14 +130,57 @@ class SnapshotBuilder:
 
         # Genes ------------------------------------------------------------
         con = sqlite3.connect(self.db_path)
-        genes = [
-            {"ensembl_id": e, "symbol": s, "entrez_id": str(n) if n else ""}
+        genes_by_ens = {
+            e: {"ensembl_id": e, "symbol": s, "entrez_id": str(n) if n else ""}
             for e, s, n in con.execute("select ensembl_id, symbol, entrez_id from genes order by symbol")
-        ]
+        }
         con.close()
-        self.log(f"Fetching {len(genes)} cached genes (detail + tabs + ClinVar lists)...")
 
-        gene_details: dict[str, dict[str, Any]] = {}
+        # Resolve every curated disease-linked symbol through the live backend.
+        # This primes the backend's MyGene/Ensembl cache and makes the static
+        # export contain real GRCh38 gene records, rather than name-only stubs.
+        symbols_text = self.disease_genes_file.read_text(encoding="utf-8")
+        match = re.search(
+            r"export\\s+const\\s+DISEASE_GENE_SYMBOLS\\s*=\\s*(\\[[\\s\\S]*?\\])\\s+as\\s+const",
+            symbols_text,
+        )
+        if not match:
+            raise RuntimeError(f"Could not parse disease gene symbols from {self.disease_genes_file}")
+        disease_symbols = json.loads(match.group(1))
+        self.log(f"Resolving {len(disease_symbols)} curated disease-associated human genes...")
+        preloaded_gene_details: dict[str, dict[str, Any]] = {}
+        unresolved: list[str] = []
+        known_symbols = {g["symbol"].upper() for g in genes_by_ens.values()}
+        for idx, symbol in enumerate(disease_symbols, start=1):
+            try:
+                detail = self.get(f"/genes/{js_encode(symbol)}", retries=3)
+                ensembl_id = str(detail.get("id") or "").split(".")[0]
+                resolved_symbol = str(detail.get("symbol") or "").upper()
+                if not ensembl_id.startswith("ENSG") or resolved_symbol != symbol.upper():
+                    raise RuntimeError(
+                        f"Expected {symbol}, received {resolved_symbol or 'no symbol'} ({ensembl_id or 'no Ensembl ID'})"
+                    )
+                preloaded_gene_details[ensembl_id] = detail
+                genes_by_ens[ensembl_id] = {
+                    "ensembl_id": ensembl_id,
+                    "symbol": resolved_symbol,
+                    "entrez_id": str(detail.get("entrez_id") or ""),
+                }
+            except Exception as exc:  # noqa: BLE001 - collect all missing symbols before failing
+                unresolved.append(f"{symbol}: {exc}")
+            if idx % 20 == 0 or idx == len(disease_symbols):
+                self.log(f"  resolved {idx}/{len(disease_symbols)} disease genes")
+        if unresolved:
+            preview = "; ".join(unresolved[:12])
+            raise RuntimeError(
+                f"Could not resolve {len(unresolved)}/{len(disease_symbols)} disease genes; "
+                f"snapshot was not written as complete. First failures: {preview}"
+            )
+
+        genes = sorted(genes_by_ens.values(), key=lambda gene: gene["symbol"])
+        self.log(f"Fetching full detail + variants + diseases + pathways + graph for {len(genes)} genes...")
+
+        gene_details: dict[str, dict[str, Any]] = dict(preloaded_gene_details)
         variant_uids: set[str] = set()
         variant_search: dict[str, dict[str, Any]] = {}
         gene_disease_links = 0
@@ -148,7 +193,7 @@ class SnapshotBuilder:
             symbol = gene["symbol"]
             t0 = time.time()
 
-            detail = self.get(f"/genes/{ens}")
+            detail = gene_details.get(ens) or self.get(f"/genes/{ens}")
             gene_details[ens] = detail
             self.write(f"genes/{ens}/detail.json", detail)
 
@@ -415,9 +460,10 @@ def main() -> int:
     parser.add_argument("--db", default=str(ROOT / "backend" / "data" / "genomeatlas.db"))
     parser.add_argument("--out", default=str(ROOT / "frontend" / "public" / "api-snapshot"))
     parser.add_argument("--sleep", type=float, default=0.5)
+    parser.add_argument("--disease-genes", default=str(ROOT / "frontend" / "data" / "disease-gene-index.ts"))
     args = parser.parse_args()
 
-    builder = SnapshotBuilder(args.api, Path(args.db), Path(args.out), args.sleep)
+    builder = SnapshotBuilder(args.api, Path(args.db), Path(args.out), args.sleep, Path(args.disease_genes))
     try:
         builder.build()
     except Exception as exc:  # noqa: BLE001
