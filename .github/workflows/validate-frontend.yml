@@ -50,3 +50,4 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /GenomeAtlas
           NEXT_TELEMETRY_DISABLED: "1"
         run: npm run build
+
