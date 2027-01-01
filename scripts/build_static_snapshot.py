@@ -146,7 +146,8 @@ class SnapshotBuilder:
         )
         if not match:
             raise RuntimeError(f"Could not parse disease gene symbols from {self.disease_genes_file}")
-        disease_symbols = json.loads(match.group(1))
+        # TypeScript array literals allow trailing commas; normalise before JSON decoding.
+        disease_symbols = json.loads(re.sub(r",\s*]", "]", match.group(1)))
         self.log(f"Resolving {len(disease_symbols)} curated disease-associated human genes...")
         preloaded_gene_details: dict[str, dict[str, Any]] = {}
         unresolved: list[str] = []
