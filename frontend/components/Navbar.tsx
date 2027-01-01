@@ -14,6 +14,7 @@ const LINKS: Array<{ href: string; label: string; match: (p: string) => boolean 
   { href: "/pathways", label: "Pathways", match: (p) => p.startsWith("/pathways") },
   { href: "/therapeutics", label: "Therapeutics", match: (p) => p.startsWith("/therapeutics") },
   { href: "/infertility", label: "Male infertility", match: (p) => p.startsWith("/infertility") },
+  { href: "/network", label: "Gene network", match: (p) => p.startsWith("/network") },
 ];
 
 export function Navbar() {

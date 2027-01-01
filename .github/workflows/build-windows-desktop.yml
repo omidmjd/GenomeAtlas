@@ -2,12 +2,20 @@ name: Build GenomicsAtlas Windows Desktop
 
 on:
   push:
+    branches: [main, feature/offline-knowledge-graph]
+    paths:
+      - "frontend/**"
+      - "desktop/**"
+      - "scripts/**"
+      - ".github/workflows/build-windows-desktop.yml"
+  pull_request:
     branches: [main]
     paths:
       - "frontend/**"
       - "backend/**"
       - "scripts/**"
       - "desktop/**"
+      - "scripts/**"
       - ".github/workflows/build-windows-desktop.yml"
   workflow_dispatch:
 
