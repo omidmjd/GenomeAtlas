@@ -1,7 +1,7 @@
 {
   "name": "genomeatlas-desktop",
-  "version": "1.0.0",
-  "description": "GenomeAtlas offline desktop application",
+  "version": "1.0.1",
+  "description": "GenomeAtlas offline desktop application with integrated kidney, bladder, prostate and testicular cancer gene catalog",
   "main": "main.js",
   "author": "GenomeAtlas",
   "license": "UNLICENSED",
