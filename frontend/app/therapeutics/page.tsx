@@ -288,6 +288,56 @@ export default function TherapeuticsPage() {
         </div>
         <DrugGlyph className="hidden h-20 w-auto shrink-0 sm:block" />
       </div>
+
+      <section className="space-y-5">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">Genitourinary oncology · gene-based medicines</p>
+          <h2 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">Gene therapy &amp; oncolytic viral therapies</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            A separate, source-linked catalogue for engineered vectors that deliver genetic material or selectively replicate in tumour cells.
+            These are not interchangeable with targeted small molecules, antibody-drug conjugates or ordinary immunotherapies.
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <article className="card relative overflow-hidden p-5">
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">FDA-approved · United States</span>
+              <span className="text-xs text-slate-500">Bladder · NMIBC</span>
+            </div>
+            <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">Nadofaragene firadenovec-vncg (Adstiladrin)</h3>
+            <p className="mt-1 text-xs font-semibold text-slate-500">Non-replicating adenoviral vector · IFNα2b gene delivery</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Delivers a gene encoding human interferon alfa-2b to bladder urothelial cells, producing transient local IFNα2b expression.
+              Indicated for adults with high-risk BCG-unresponsive non-muscle-invasive bladder cancer with carcinoma in situ, with or without papillary tumours.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a className="text-xs font-semibold text-teal-700 underline dark:text-teal-300" href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ca20ed4-da4f-463c-ac2a-ccd6ab3774fa" target="_blank" rel="noreferrer">Official prescribing information</a>
+              <a className="text-xs font-semibold text-teal-700 underline dark:text-teal-300" href="https://www.cancer.gov/about-cancer/treatment/drugs/nadofaragene-firadenovec-vncg" target="_blank" rel="noreferrer">NCI drug summary</a>
+            </div>
+          </article>
+          <article className="card relative overflow-hidden border-amber-200/70 p-5 dark:border-amber-900/40">
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 to-orange-500" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">Investigational · Phase 3 programme</span>
+              <span className="text-xs text-slate-500">Bladder · NMIBC</span>
+            </div>
+            <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">Cretostimogene grenadenorepvec (CG0070)</h3>
+            <p className="mt-1 text-xs font-semibold text-slate-500">Conditionally replicating oncolytic adenovirus · GM-CSF transgene</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Engineered adenovirus designed to replicate preferentially in retinoblastoma–E2F pathway-altered tumour cells, lyse cancer cells
+              and express GM-CSF to stimulate anti-tumour immunity. It remains investigational; clinical-trial participation is not equivalent to an approved treatment.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a className="text-xs font-semibold text-teal-700 underline dark:text-teal-300" href="https://clinicaltrials.gov/study/NCT04452591" target="_blank" rel="noreferrer">BOND-003 · NCT04452591</a>
+              <a className="text-xs font-semibold text-teal-700 underline dark:text-teal-300" href="https://www.cancer.gov/publications/dictionaries/cancer-drug/def/cretostimogene-grenadenorepvec" target="_blank" rel="noreferrer">NCI mechanism summary</a>
+            </div>
+          </article>
+        </div>
+        <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300">
+          <strong className="text-slate-800 dark:text-slate-100">Scope note.</strong> As of this catalogue update, Adstiladrin is the clearly established FDA-approved gene-transfer product specifically for a urologic malignancy. Cretostimogene is an investigational oncolytic viral gene-based therapy. DNA vaccines and ordinary targeted drugs are intentionally not mislabeled as gene therapy.
+        </div>
+      </section>
       <Disclaimer />
     </div>
   );
