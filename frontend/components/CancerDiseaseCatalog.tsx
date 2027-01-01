@@ -196,12 +196,33 @@ function CancerCard({ cancer }: { cancer: Cancer }) {
   );
 }
 
+type DiseaseDomain = "all" | "urology" | "gastrointestinal" | "gynecology" | "head-neck" | "brain" | "infertility";
+
+const diseaseDomains: { id: DiseaseDomain; label: string; fa: string; description: string }[] = [
+  { id: "all", label: "All domains", fa: "همه شاخه‌ها", description: "All genomic cancer and reproductive-genetics catalogues." },
+  { id: "urology", label: "Urology", fa: "اورولوژی", description: "Kidney, bladder, prostate and testicular cancers." },
+  { id: "gastrointestinal", label: "Gastrointestinal", fa: "گوارش", description: "Oesophageal, gastric, colorectal, liver, pancreatic, biliary, small-bowel and anal cancers." },
+  { id: "gynecology", label: "Gynecology", fa: "زنان", description: "Genomically characterised ovarian, endometrial, cervical, uterine, vulvar and vaginal cancers." },
+  { id: "head-neck", label: "Head & Neck", fa: "سر و گردن", description: "Genomically characterised thyroid, oral cavity, pharyngeal, laryngeal and salivary cancers." },
+  { id: "brain", label: "Brain & CNS", fa: "مغز و سیستم عصبی", description: "Molecularly classified gliomas, glioblastoma, meningioma, medulloblastoma and other CNS tumours." },
+  { id: "infertility", label: "Infertility Genetics", fa: "ژنتیک ناباروری", description: "Genetic causes of male and female infertility, including chromosomal, monogenic and spermatogenesis-related disorders." },
+];
+
+const domainForCancer: Record<string, Exclude<DiseaseDomain, "all" | "gynecology" | "head-neck" | "brain" | "infertility">> = {
+  kidney: "urology", bladder: "urology", prostate: "urology", testis: "urology",
+  esophageal: "gastrointestinal", gastric: "gastrointestinal", colorectal: "gastrointestinal",
+  liver: "gastrointestinal", pancreatic: "gastrointestinal", biliary: "gastrointestinal",
+  "small-bowel": "gastrointestinal", anal: "gastrointestinal",
+};
+
 export function CancerDiseaseCatalog() {
   const [catalogQuery, setCatalogQuery] = useState("");
+  const [activeDomain, setActiveDomain] = useState<DiseaseDomain>("all");
   const visibleCancers = useMemo(() => {
     const q = catalogQuery.trim().toLowerCase();
-    if (!q) return cancers;
     return cancers.filter((cancer) => {
+      if (activeDomain !== "all" && domainForCancer[cancer.id] !== activeDomain) return false;
+      if (!q) return true;
       const searchable = [
         cancer.name, cancer.subtitle, ...cancer.histologies,
         ...cancer.groups.flatMap((group) => [
@@ -211,29 +232,74 @@ export function CancerDiseaseCatalog() {
       ].join(" ").toLowerCase();
       return searchable.includes(q);
     });
-  }, [catalogQuery]);
+  }, [catalogQuery, activeDomain]);
+
+  const selectedDomain = diseaseDomains.find((domain) => domain.id === activeDomain)!;
+  const domainHasDedicatedCatalogue = activeDomain === "all" || activeDomain === "urology" || activeDomain === "gastrointestinal";
 
   return (
     <section className="space-y-4">
-      <div><p className="eyebrow">Urologic oncology · curated starter catalogue</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">Urologic cancer gene explorer</h2><p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">Subtype-aware gene lists for renal, bladder, prostate and testicular cancers. Search across diseases, histologies and gene symbols, or use the gene filter within each disease.</p></div>
+      <div>
+        <p className="eyebrow">Genomic disease knowledge base</p>
+        <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">Diseases · Genomics Explorer</h2>
+        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          Organ-system navigation for cancers with genomic relevance and genetically defined reproductive disorders. This section excludes general non-genomic diseases.
+        </p>
+      </div>
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4" aria-label="Disease genomic categories">
+        {diseaseDomains.map((domain) => (
+          <button
+            key={domain.id}
+            type="button"
+            onClick={() => setActiveDomain(domain.id)}
+            aria-pressed={activeDomain === domain.id}
+            className={`rounded-xl border px-3 py-3 text-left transition ${activeDomain === domain.id
+              ? "border-teal-500 bg-teal-50 text-teal-800 shadow-sm dark:border-teal-700 dark:bg-teal-950/40 dark:text-teal-200"
+              : "border-slate-200 bg-white/70 text-slate-700 hover:border-teal-300 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-200"}`}
+          >
+            <span className="block text-sm font-bold">{domain.label}</span>
+            <span className="mt-0.5 block text-xs opacity-75">{domain.fa}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/40">
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{selectedDomain.label}</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{selectedDomain.description}</p>
+      </div>
       <label className="relative block">
         <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"/>
         <input
           className="input-base pl-10"
           value={catalogQuery}
           onChange={(event) => setCatalogQuery(event.target.value)}
-          placeholder="Search urologic cancers, histology or gene (e.g. prostate, RCC, BRCA2)…"
-          aria-label="Search urologic cancer diseases and genes"
+          placeholder="Search cancer, histology or gene (e.g. colorectal, RCC, BRCA2)…"
+          aria-label="Search genomic diseases, cancers and genes"
         />
       </label>
       <p className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
-        {catalogQuery.trim() ? `${visibleCancers.length} matching disease categories` : `${cancers.length} disease categories`}
+        {visibleCancers.length} {visibleCancers.length === 1 ? "cancer category" : "cancer categories"} shown
       </p>
-      <div className="grid gap-4">
-        {visibleCancers.map((cancer)=><CancerCard key={cancer.id} cancer={cancer}/>)}
-        {visibleCancers.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-700">No urologic cancer or gene matches this search.</p> : null}
-      </div>
-      <aside className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/20 dark:text-amber-200"><div className="flex items-center gap-2 font-bold"><ShieldCheck size={14}/> Scientific interpretation</div><p className="mt-1">This is a curated research navigation catalogue, not a complete clinical gene panel. Gene–cancer relationships differ in strength and context. Germline predisposition, somatic driver status, biomarker relevance and lineage-marker expression are explicitly distinguished; a listed gene does not imply pathogenicity, diagnosis, actionability or treatment eligibility. Confirm variants, transcript/build, tumour histology and evidence using current primary sources and clinical guidelines.</p></aside>
+      {visibleCancers.length > 0 ? (
+        <div className="grid gap-4">
+          {visibleCancers.map((cancer)=><CancerCard key={cancer.id} cancer={cancer}/>)}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">
+          <Dna size={24} className="mx-auto text-teal-600 dark:text-teal-400"/>
+          <h3 className="mt-3 font-semibold text-slate-800 dark:text-slate-100">
+            {domainHasDedicatedCatalogue ? "No matching genomic cancer found" : "Catalogue expansion required"}
+          </h3>
+          <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+            {domainHasDedicatedCatalogue
+              ? "Try another disease name, histology or gene symbol."
+              : "This domain is now included in the navigation structure, but its disease and gene records have not yet been curated and added. No placeholder gene associations are being presented as real data."}
+          </p>
+        </div>
+      )}
+      <aside className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/20 dark:text-amber-200">
+        <div className="flex items-center gap-2 font-bold"><ShieldCheck size={14}/> Scientific interpretation</div>
+        <p className="mt-1">This is a research navigation catalogue, not a complete clinical gene panel. Germline predisposition, somatic driver status and biomarker relevance are distinct evidence contexts. A listed gene does not by itself establish pathogenicity, diagnosis, actionability or treatment eligibility; verify variant classification, transcript/build, tumour histology and current evidence.</p>
+      </aside>
     </section>
   );
 }
