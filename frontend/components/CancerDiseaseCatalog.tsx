@@ -69,6 +69,103 @@ const cancers: Cancer[] = [
       ]}
     ]
   }
+  ,
+  {
+    id: "esophageal", name: "Esophageal cancer", subtitle: "Esophageal squamous-cell carcinoma and adenocarcinoma",
+    histologies: ["Esophageal squamous-cell carcinoma (ESCC)", "Esophageal adenocarcinoma (EAC)", "Barrett-associated neoplasia"],
+    groups: [
+      { title: "Squamous-cell carcinoma", note: "Predominantly somatic alterations; interpret with histology and tumour context.", genes: [
+        {symbol:"TP53",role:"Major tumour-suppressor alteration",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle regulation",context:"Somatic"},{symbol:"NOTCH1",role:"Squamous differentiation pathway",context:"Somatic"},{symbol:"NFE2L2",role:"Oxidative-stress response pathway",context:"Somatic"},{symbol:"KEAP1",role:"NRF2 pathway regulation",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K signalling",context:"Somatic"},{symbol:"FAT1",role:"Cell adhesion and Hippo signalling",context:"Somatic"},{symbol:"CCND1",role:"Cell-cycle driver; amplification in subsets",context:"Somatic"}
+      ]},
+      { title: "Adenocarcinoma and inherited susceptibility", note: "Barrett-associated adenocarcinoma has a distinct molecular path; inherited risk assessment is history- and syndrome-dependent.", genes: [
+        {symbol:"TP53",role:"Progression-associated tumour-suppressor alteration",context:"Somatic"},{symbol:"ERBB2",role:"HER2 amplification; predictive biomarker in selected disease",context:"Somatic"},{symbol:"KRAS",role:"RAS/MAPK pathway",context:"Somatic"},{symbol:"SMAD4",role:"TGF-beta pathway tumour suppressor",context:"Somatic"},{symbol:"CDH1",role:"Hereditary diffuse gastric cancer syndrome; selected upper-GI risk",context:"Predisposition"},{symbol:"MSH2",role:"Mismatch repair / Lynch syndrome",context:"Predisposition"},{symbol:"MLH1",role:"Mismatch repair / Lynch syndrome",context:"Predisposition"}
+      ]}
+    ]
+  },
+  {
+    id: "gastric", name: "Gastric cancer", subtitle: "Gastric adenocarcinoma, including intestinal, diffuse and molecular subtypes",
+    histologies: ["Intestinal-type adenocarcinoma", "Diffuse-type / signet-ring carcinoma", "EBV-positive and MSI-high molecular subtypes"],
+    groups: [
+      { title: "Somatic drivers and molecular subtypes", note: "Alterations vary across TCGA/ACRG molecular groups and tumour location.", genes: [
+        {symbol:"TP53",role:"Common tumour-suppressor alteration",context:"Somatic"},{symbol:"ERBB2",role:"HER2 amplification; predictive biomarker in a subset",context:"Somatic"},{symbol:"EGFR",role:"Receptor tyrosine kinase; amplification in subsets",context:"Somatic"},{symbol:"MET",role:"Receptor tyrosine kinase; amplification in subsets",context:"Somatic"},{symbol:"FGFR2",role:"Amplification in a molecular subset",context:"Somatic"},{symbol:"KRAS",role:"RAS/MAPK signalling",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K signalling",context:"Somatic"},{symbol:"ARID1A",role:"Chromatin remodelling; enriched in selected subtypes",context:"Somatic"},{symbol:"RHOA",role:"Diffuse-type gastric cancer-associated driver",context:"Somatic"},{symbol:"CLDN18",role:"CLDN18-ARHGAP fusion / target context in a subset",context:"Somatic"}
+      ]},
+      { title: "Hereditary gastric cancer and DNA repair", note: "Germline testing is guided by age, histology, family history and recognised hereditary cancer criteria.", genes: [
+        {symbol:"CDH1",role:"Hereditary diffuse gastric cancer",context:"Predisposition"},{symbol:"CTNNA1",role:"Hereditary diffuse gastric cancer predisposition",context:"Predisposition"},{symbol:"MLH1",role:"Lynch syndrome / mismatch repair",context:"Predisposition"},{symbol:"MSH2",role:"Lynch syndrome / mismatch repair",context:"Predisposition"},{symbol:"MSH6",role:"Lynch syndrome / mismatch repair",context:"Predisposition"},{symbol:"PMS2",role:"Lynch syndrome / mismatch repair",context:"Predisposition"},{symbol:"APC",role:"Familial adenomatous polyposis; gastric/duodenal risk",context:"Predisposition"},{symbol:"STK11",role:"Peutz–Jeghers syndrome",context:"Predisposition"},{symbol:"ATM",role:"DNA-damage response; inherited risk evidence is context-dependent",context:"Both"}
+      ]}
+    ]
+  },
+  {
+    id: "colorectal", name: "Colorectal cancer", subtitle: "Colon and rectal adenocarcinoma, including hereditary polyposis and mismatch-repair syndromes",
+    histologies: ["Colon adenocarcinoma", "Rectal adenocarcinoma", "Mucinous and signet-ring variants"],
+    groups: [
+      { title: "Core somatic pathways", note: "Classic adenoma–carcinoma and serrated pathways; variants are interpreted with tumour testing.", genes: [
+        {symbol:"APC",role:"WNT pathway; early driver in many conventional adenomas",context:"Both"},{symbol:"KRAS",role:"RAS/MAPK pathway; predictive treatment context",context:"Somatic"},{symbol:"NRAS",role:"RAS/MAPK pathway; predictive treatment context",context:"Somatic"},{symbol:"BRAF",role:"V600E and serrated-pathway biology; predictive/prognostic context",context:"Somatic"},{symbol:"TP53",role:"Late progression-associated tumour suppressor",context:"Somatic"},{symbol:"SMAD4",role:"TGF-beta pathway",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K signalling",context:"Somatic"},{symbol:"FBXW7",role:"Cell-cycle and NOTCH pathway regulation",context:"Somatic"},{symbol:"RNF43",role:"WNT pathway regulation",context:"Somatic"},{symbol:"POLE",role:"Proofreading deficiency / ultramutated subtype",context:"Both"}
+      ]},
+      { title: "Mismatch repair and hereditary polyposis", note: "Distinguish germline pathogenic variants from acquired tumour MMR loss; cascade testing requires counselling.", genes: [
+        {symbol:"MLH1",role:"Lynch syndrome; mismatch repair",context:"Predisposition"},{symbol:"MSH2",role:"Lynch syndrome; mismatch repair",context:"Predisposition"},{symbol:"MSH6",role:"Lynch syndrome; mismatch repair",context:"Predisposition"},{symbol:"PMS2",role:"Lynch syndrome; mismatch repair",context:"Predisposition"},{symbol:"EPCAM",role:"3-prime deletions can silence MSH2",context:"Predisposition"},{symbol:"MUTYH",role:"MUTYH-associated polyposis",context:"Predisposition"},{symbol:"MPO",role:"",context:"Predisposition"},{symbol:"BMPR1A",role:"Juvenile polyposis syndrome",context:"Predisposition"},{symbol:"SMAD4",role:"Juvenile polyposis / hereditary haemorrhagic telangiectasia overlap",context:"Predisposition"},{symbol:"STK11",role:"Peutz–Jeghers syndrome",context:"Predisposition"},{symbol:"PTEN",role:"PTEN hamartoma tumour syndrome",context:"Predisposition"}
+      ]}
+    ]
+  },
+  {
+    id: "liver", name: "Liver cancer", subtitle: "Hepatocellular carcinoma and intrahepatic primary liver malignancies",
+    histologies: ["Hepatocellular carcinoma (HCC)", "Fibrolamellar carcinoma", "Combined hepatocellular-cholangiocarcinoma"],
+    groups: [
+      { title: "Hepatocellular carcinoma drivers", note: "Somatic landscape is influenced by underlying liver disease, aetiology and tumour subtype.", genes: [
+        {symbol:"TERT",role:"Promoter mutation / telomerase activation",context:"Somatic"},{symbol:"TP53",role:"Tumour-suppressor pathway",context:"Somatic"},{symbol:"CTNNB1",role:"WNT/beta-catenin pathway",context:"Somatic"},{symbol:"AXIN1",role:"WNT pathway regulation",context:"Somatic"},{symbol:"ARID1A",role:"Chromatin remodelling",context:"Somatic"},{symbol:"ARID2",role:"Chromatin remodelling",context:"Somatic"},{symbol:"NFE2L2",role:"Oxidative-stress response",context:"Somatic"},{symbol:"KEAP1",role:"NRF2 pathway regulation",context:"Somatic"},{symbol:"KMT2D",role:"Histone modification",context:"Somatic"},{symbol:"MET",role:"Receptor tyrosine kinase; subset context",context:"Somatic"}
+      ]},
+      { title: "Predisposition and rare molecular subtypes", note: "Most HCC is not caused by a single inherited cancer gene; consider inherited metabolic disorders in appropriate cases.", genes: [
+        {symbol:"APC",role:"Familial adenomatous polyposis-associated hepatoblastoma risk (primarily childhood)",context:"Predisposition"},{symbol:"RB1",role:"Hereditary retinoblastoma and subsequent malignancy context",context:"Predisposition"},{symbol:"TERT",role:"Telomere biology; inherited variants in selected families",context:"Both"},{symbol:"CTNNB1",role:"DNAJB1-PRKACA-associated fibrolamellar pathway is distinct; CTNNB1 context is subtype-dependent",context:"Somatic"}
+      ]}
+    ]
+  },
+  {
+    id: "pancreatic", name: "Pancreatic cancer", subtitle: "Pancreatic ductal adenocarcinoma and less common pancreatic neoplasms",
+    histologies: ["Pancreatic ductal adenocarcinoma (PDAC)", "Acinar-cell carcinoma", "Pancreatic neuroendocrine tumour (distinct entity)"],
+    groups: [
+      { title: "Pancreatic ductal adenocarcinoma drivers", note: "Core PDAC drivers and pathway alterations; molecular testing depends on disease stage and treatment context.", genes: [
+        {symbol:"KRAS",role:"Dominant oncogenic driver in most PDAC",context:"Somatic"},{symbol:"TP53",role:"Tumour-suppressor alteration",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle control",context:"Both"},{symbol:"SMAD4",role:"TGF-beta pathway tumour suppressor",context:"Somatic"},{symbol:"GNAS",role:"Enriched in IPMN-associated neoplasia",context:"Somatic"},{symbol:"RNF43",role:"WNT pathway; cystic precursor context",context:"Somatic"},{symbol:"BRCA1",role:"Homologous recombination repair",context:"Both"},{symbol:"BRCA2",role:"Homologous recombination repair",context:"Both"},{symbol:"PALB2",role:"Homologous recombination repair",context:"Both"},{symbol:"ATM",role:"DNA-damage response",context:"Both"}
+      ]},
+      { title: "Inherited pancreatic cancer susceptibility", note: "Germline evaluation is relevant in selected/familial cases and, under many guidelines, broadly considered in PDAC; follow current local guidance.", genes: [
+        {symbol:"CDKN2A",role:"Familial atypical multiple mole melanoma syndrome",context:"Predisposition"},{symbol:"STK11",role:"Peutz–Jeghers syndrome",context:"Predisposition"},{symbol:"PRSS1",role:"Hereditary pancreatitis-associated pancreatic cancer risk",context:"Predisposition"},{symbol:"MLH1",role:"Lynch syndrome",context:"Predisposition"},{symbol:"MSH2",role:"Lynch syndrome",context:"Predisposition"},{symbol:"MSH6",role:"Lynch syndrome",context:"Predisposition"},{symbol:"PMS2",role:"Lynch syndrome",context:"Predisposition"},{symbol:"BRCA2",role:"Hereditary breast/ovarian/pancreatic cancer spectrum",context:"Predisposition"},{symbol:"BRCA1",role:"Hereditary cancer predisposition",context:"Predisposition"},{symbol:"PALB2",role:"Hereditary DNA-repair predisposition",context:"Predisposition"}
+      ]}
+    ]
+  },
+  {
+    id: "biliary", name: "Biliary tract cancer", subtitle: "Intrahepatic and extrahepatic cholangiocarcinoma and gallbladder carcinoma",
+    histologies: ["Intrahepatic cholangiocarcinoma (iCCA)", "Extrahepatic cholangiocarcinoma (eCCA)", "Gallbladder carcinoma"],
+    groups: [
+      { title: "Molecular drivers and target-associated alterations", note: "The molecular profile differs by anatomical site; selected alterations may guide approved targeted options in specific settings.", genes: [
+        {symbol:"IDH1",role:"IDH1 mutation; enriched in a subset of iCCA",context:"Somatic"},{symbol:"FGFR2",role:"Fusions/rearrangements; enriched in iCCA",context:"Somatic"},{symbol:"BRAF",role:"BRAF V600E in a subset",context:"Somatic"},{symbol:"ERBB2",role:"HER2 amplification/overexpression; more frequent in selected eCCA/gallbladder cases",context:"Somatic"},{symbol:"KRAS",role:"RAS/MAPK signalling; common in eCCA",context:"Somatic"},{symbol:"TP53",role:"Tumour-suppressor alteration",context:"Somatic"},{symbol:"ARID1A",role:"Chromatin remodelling",context:"Somatic"},{symbol:"BAP1",role:"Chromatin regulation; subset of iCCA",context:"Somatic"},{symbol:"PBRM1",role:"Chromatin remodelling",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle regulation",context:"Somatic"}
+      ]},
+      { title: "Mismatch repair and inherited risk contexts", note: "Inherited risk depends on syndrome and family history; most biliary tract cancers are sporadic.", genes: [
+        {symbol:"MLH1",role:"Mismatch repair / Lynch syndrome",context:"Predisposition"},{symbol:"MSH2",role:"Mismatch repair / Lynch syndrome",context:"Predisposition"},{symbol:"MSH6",role:"Mismatch repair / Lynch syndrome",context:"Predisposition"},{symbol:"PMS2",role:"Mismatch repair / Lynch syndrome",context:"Predisposition"},{symbol:"APC",role:"Familial adenomatous polyposis; ampullary/duodenal cancer spectrum",context:"Predisposition"},{symbol:"STK11",role:"Peutz–Jeghers syndrome; pancreatic and periampullary risk",context:"Predisposition"}
+      ]}
+    ]
+  },
+  {
+    id: "small-bowel", name: "Small bowel cancer", subtitle: "Small-intestinal adenocarcinoma and related epithelial malignancies",
+    histologies: ["Duodenal adenocarcinoma", "Jejunal and ileal adenocarcinoma", "Ampullary carcinoma (anatomically related; distinct classification)"],
+    groups: [
+      { title: "Somatic alterations", note: "Molecular patterns overlap partly with colorectal cancer but differ by site and histology.", genes: [
+        {symbol:"APC",role:"WNT pathway",context:"Both"},{symbol:"KRAS",role:"RAS/MAPK signalling",context:"Somatic"},{symbol:"TP53",role:"Tumour-suppressor pathway",context:"Somatic"},{symbol:"SMAD4",role:"TGF-beta pathway",context:"Somatic"},{symbol:"BRAF",role:"MAPK pathway; subset",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K signalling",context:"Somatic"},{symbol:"ERBB2",role:"HER2 amplification in a subset",context:"Somatic"},{symbol:"RNF43",role:"WNT pathway regulation",context:"Somatic"}
+      ]},
+      { title: "Hereditary predisposition", note: "Small-bowel adenocarcinoma is associated with several inherited syndromes; test according to phenotype and guidelines.", genes: [
+        {symbol:"MLH1",role:"Lynch syndrome",context:"Predisposition"},{symbol:"MSH2",role:"Lynch syndrome",context:"Predisposition"},{symbol:"MSH6",role:"Lynch syndrome",context:"Predisposition"},{symbol:"PMS2",role:"Lynch syndrome",context:"Predisposition"},{symbol:"APC",role:"Familial adenomatous polyposis",context:"Predisposition"},{symbol:"MUTYH",role:"MUTYH-associated polyposis",context:"Predisposition"},{symbol:"STK11",role:"Peutz–Jeghers syndrome",context:"Predisposition"},{symbol:"SMAD4",role:"Juvenile polyposis syndrome",context:"Predisposition"},{symbol:"BMPR1A",role:"Juvenile polyposis syndrome",context:"Predisposition"}
+      ]}
+    ]
+  },
+  {
+    id: "anal", name: "Anal cancer", subtitle: "Anal canal squamous-cell carcinoma and less common anal malignancies",
+    histologies: ["Anal squamous-cell carcinoma", "Anal adenocarcinoma", "Anal melanoma (rare)"],
+    groups: [
+      { title: "Tumour biology", note: "HPV-associated disease is common; host and viral factors are not represented by a single gene panel.", genes: [
+        {symbol:"TP53",role:"Tumour-suppressor pathway; alterations vary with HPV status",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K signalling",context:"Somatic"},{symbol:"FBXW7",role:"NOTCH and cell-cycle regulation",context:"Somatic"},{symbol:"KMT2D",role:"Chromatin modification",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle regulation; p16 is also an HPV-associated surrogate marker",context:"Somatic"},{symbol:"NOTCH1",role:"Squamous differentiation",context:"Somatic"}
+      ]},
+      { title: "Inherited cancer contexts", note: "No single high-penetrance hereditary anal cancer gene is established; assess broader syndrome history when indicated.", genes: [
+        {symbol:"MSH2",role:"Lynch syndrome; colorectal and selected lower-GI cancer spectrum",context:"Predisposition"},{symbol:"MLH1",role:"Lynch syndrome",context:"Predisposition"},{symbol:"MSH6",role:"Lynch syndrome",context:"Predisposition"},{symbol:"PMS2",role:"Lynch syndrome",context:"Predisposition"}
+      ]}
+    ]
+  }
 ];
 
 function CancerCard({ cancer }: { cancer: Cancer }) {
