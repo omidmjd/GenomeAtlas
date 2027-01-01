@@ -84,10 +84,17 @@ export default function GenePage() {
           title="Gene not found"
           message={geneResult.error || `No human gene matched “${identifier}”. Try a gene symbol such as BRCA1, TP53, EGFR or BRAF.`}
         />
-        <div className="flex justify-center">
-          <Link href="/" className="btn-secondary">
-            Back to dashboard
-          </Link>
+        <div className="flex flex-wrap justify-center gap-3">
+          <a
+            href={`https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(identifier + "[Gene Name] AND Homo sapiens[Organism]")}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary"
+          >
+            Open human gene record at NCBI
+          </a>
+          <Link href="/genes" className="btn-secondary">Browse disease-linked genes</Link>
+          <Link href="/" className="btn-secondary">Back to dashboard</Link>
         </div>
       </div>
     );
