@@ -197,10 +197,42 @@ function CancerCard({ cancer }: { cancer: Cancer }) {
 }
 
 export function CancerDiseaseCatalog() {
+  const [catalogQuery, setCatalogQuery] = useState("");
+  const visibleCancers = useMemo(() => {
+    const q = catalogQuery.trim().toLowerCase();
+    if (!q) return cancers;
+    return cancers.filter((cancer) => {
+      const searchable = [
+        cancer.name, cancer.subtitle, ...cancer.histologies,
+        ...cancer.groups.flatMap((group) => [
+          group.title, group.note,
+          ...group.genes.flatMap((gene) => [gene.symbol, gene.role, gene.context]),
+        ]),
+      ].join(" ").toLowerCase();
+      return searchable.includes(q);
+    });
+  }, [catalogQuery]);
+
   return (
     <section className="space-y-4">
-      <div><p className="eyebrow">Urologic oncology · curated starter catalogue</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">Urologic cancer gene explorer</h2><p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">Subtype-aware gene lists for renal, bladder, prostate and testicular cancers. Search within each disease and open gene records or source databases.</p></div>
-      <div className="grid gap-4">{cancers.map((cancer)=><CancerCard key={cancer.id} cancer={cancer}/>)}</div>
+      <div><p className="eyebrow">Urologic oncology · curated starter catalogue</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">Urologic cancer gene explorer</h2><p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">Subtype-aware gene lists for renal, bladder, prostate and testicular cancers. Search across diseases, histologies and gene symbols, or use the gene filter within each disease.</p></div>
+      <label className="relative block">
+        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"/>
+        <input
+          className="input-base pl-10"
+          value={catalogQuery}
+          onChange={(event) => setCatalogQuery(event.target.value)}
+          placeholder="Search urologic cancers, histology or gene (e.g. prostate, RCC, BRCA2)…"
+          aria-label="Search urologic cancer diseases and genes"
+        />
+      </label>
+      <p className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">
+        {catalogQuery.trim() ? `${visibleCancers.length} matching disease categories` : `${cancers.length} disease categories`}
+      </p>
+      <div className="grid gap-4">
+        {visibleCancers.map((cancer)=><CancerCard key={cancer.id} cancer={cancer}/>)}
+        {visibleCancers.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-700">No urologic cancer or gene matches this search.</p> : null}
+      </div>
       <aside className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/20 dark:text-amber-200"><div className="flex items-center gap-2 font-bold"><ShieldCheck size={14}/> Scientific interpretation</div><p className="mt-1">This is a curated research navigation catalogue, not a complete clinical gene panel. Gene–cancer relationships differ in strength and context. Germline predisposition, somatic driver status, biomarker relevance and lineage-marker expression are explicitly distinguished; a listed gene does not imply pathogenicity, diagnosis, actionability or treatment eligibility. Confirm variants, transcript/build, tumour histology and evidence using current primary sources and clinical guidelines.</p></aside>
     </section>
   );
