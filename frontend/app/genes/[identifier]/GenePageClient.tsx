@@ -52,6 +52,7 @@ import { TranscriptDiagram } from "../../../components/TranscriptDiagram";
 import { Disclaimer, EmptyState, ErrorState, InlineLoading, ProvenanceList, SectionTitle } from "../../../components/States";
 import { GenePanelArt, PathwayGlyph } from "../../../components/illustrations";
 import { formatCount, shortLabel } from "../../../lib/format";
+import { DISEASE_GENE_SYMBOLS } from "../../../data/disease-gene-index";
 
 type Tab = "Overview" | "Variants" | "Diseases" | "Pathways" | "Therapeutics" | "Graph";
 
@@ -78,21 +79,35 @@ export default function GenePage() {
     );
   }
   if (geneResult.error || !geneResult.data) {
+    const symbol = identifier.toUpperCase();
+    const isCuratedDiseaseGene = (DISEASE_GENE_SYMBOLS as readonly string[]).includes(symbol);
+    if (isCuratedDiseaseGene) {
+      const query = encodeURIComponent(symbol + "[Gene Name] AND Homo sapiens[Organism]");
+      return (
+        <div className="space-y-5 pt-6">
+          <header className="rounded-3xl border border-teal-200 bg-gradient-to-br from-white to-teal-50 p-6 dark:border-teal-900 dark:from-slate-900 dark:to-teal-950/30">
+            <div className="flex items-center gap-2 text-teal-700 dark:text-teal-300"><Dna size={20} /><span className="text-xs font-bold uppercase tracking-wider">GenomeAtlas · Disease-linked gene</span></div>
+            <h1 className="mt-3 text-4xl font-bold text-slate-900 dark:text-white">{symbol}</h1>
+            <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">This gene is included in the disease-associated gene catalogue. Its full GRCh38 annotation, transcript, ClinVar variant, pathway and knowledge-graph records are not yet present in this static snapshot.</p>
+          </header>
+          <section className="card space-y-3 p-5">
+            <h2 className="font-bold text-slate-900 dark:text-white">Open authoritative gene resources</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <a className="btn-secondary" href={`https://www.ncbi.nlm.nih.gov/gene/?term=${query}`} target="_blank" rel="noreferrer">NCBI Gene</a>
+              <a className="btn-secondary" href={`https://www.ensembl.org/Homo_sapiens/Search/Results?q=${encodeURIComponent(symbol)}`} target="_blank" rel="noreferrer">Ensembl · Human genome</a>
+              <a className="btn-secondary" href={`https://www.ncbi.nlm.nih.gov/clinvar/?term=${encodeURIComponent(symbol + "[gene]")}`} target="_blank" rel="noreferrer">ClinVar variants</a>
+              <a className="btn-secondary" href={`https://reactome.org/content/query?q=${encodeURIComponent(symbol)}`} target="_blank" rel="noreferrer">Reactome pathways</a>
+            </div>
+          </section>
+          <div className="flex flex-wrap justify-center gap-3"><Link href="/genes" className="btn-secondary">Browse disease-linked genes</Link><Link href="/" className="btn-secondary">Back to dashboard</Link></div>
+        </div>
+      );
+    }
     return (
       <div className="space-y-4 pt-6">
-        <ErrorState
-          title="Gene not found"
-          message={geneResult.error || `No human gene matched “${identifier}”. Try a gene symbol such as BRCA1, TP53, EGFR or BRAF.`}
-        />
+        <ErrorState title="Gene not found" message={geneResult.error || `No human gene matched “${identifier}”. Try a gene symbol such as BRCA1, TP53, EGFR or BRAF.`} />
         <div className="flex flex-wrap justify-center gap-3">
-          <a
-            href={`https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(identifier + "[Gene Name] AND Homo sapiens[Organism]")}`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-primary"
-          >
-            Open human gene record at NCBI
-          </a>
+          <a href={`https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(identifier + "[Gene Name] AND Homo sapiens[Organism]")}`} target="_blank" rel="noreferrer" className="btn-primary">Open human gene record at NCBI</a>
           <Link href="/genes" className="btn-secondary">Browse disease-linked genes</Link>
           <Link href="/" className="btn-secondary">Back to dashboard</Link>
         </div>
