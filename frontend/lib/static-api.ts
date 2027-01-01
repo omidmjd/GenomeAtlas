@@ -11,6 +11,7 @@
  */
 import { ApiError } from "./api-error";
 import { BASE_PATH } from "./base-path";
+import { DISEASE_GENE_SYMBOLS } from "../data/disease-gene-index";
 
 type QueryParams = Record<string, string | number | boolean | undefined>;
 
@@ -251,6 +252,21 @@ function searchGenes(index: SearchIndexGene[], term: string, limit: number): Arr
     else if (ensembl === needle || entrez === needle || (ensembl && ensembl.startsWith(needle))) score = 5;
     else if (name.includes(needle)) score = 6;
     if (score >= 0) scored.push({ score, gene });
+  }
+  const knownSymbols = new Set(index.map((gene) => gene.symbol.toUpperCase()));
+  for (const symbol of DISEASE_GENE_SYMBOLS) {
+    if (knownSymbols.has(symbol)) continue;
+    const normalized = symbol.toLowerCase();
+    if (normalized === needle) scored.push({ score: 0, gene: {
+      symbol, name: "Disease-associated human gene · detailed snapshot not bundled",
+      ensembl_id: symbol, entrez_id: "", chromosome: null, location: null,
+      biotype: null, aliases: [],
+    } });
+    else if (normalized.startsWith(needle)) scored.push({ score: 1, gene: {
+      symbol, name: "Disease-associated human gene · detailed snapshot not bundled",
+      ensembl_id: symbol, entrez_id: "", chromosome: null, location: null,
+      biotype: null, aliases: [],
+    } });
   }
   scored.sort((a, b) => a.score - b.score || a.gene.symbol.localeCompare(b.gene.symbol));
   return scored.slice(0, limit).map(({ gene }) => ({
