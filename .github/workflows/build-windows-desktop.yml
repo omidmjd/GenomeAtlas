@@ -36,32 +36,45 @@ jobs:
       - name: Start API and build complete static snapshot
         shell: pwsh
         run: |
-          $api = Start-Process -FilePath python -ArgumentList @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000") -WorkingDirectory "$PWD/backend" -PassThru -RedirectStandardOutput "$env:TEMP/genomeatlas-api.log" -RedirectStandardError "$env:TEMP/genomeatlas-api-error.log"
-          try {
-            $ready = $false
-            for ($i = 0; $i -lt 120; $i++) {
-              try {
-                $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 5
-                $health | ConvertTo-Json -Compress
-                $ready = $true
-                break
-              } catch {
-                Start-Sleep -Seconds 2
-              }
-            }
-            if (-not $ready) {
-              Get-Content "$env:TEMP/genomeatlas-api.log" -ErrorAction SilentlyContinue
-              Get-Content "$env:TEMP/genomeatlas-api-error.log" -ErrorAction SilentlyContinue
-              throw "Local GenomeAtlas API did not become ready."
-            }
-            python scripts/build_static_snapshot.py --sleep 0.5
-            if ($LASTEXITCODE -ne 0) { throw "Static API snapshot build failed with exit code $LASTEXITCODE." }
-          } finally {
-            if ($api -and -not $api.HasExited) {
-              Stop-Process -Id $api.Id -Force -ErrorAction SilentlyContinue
-            }
-          }
+          @'
+          import sys
+          import time
+          import threading
+          import subprocess
+          from pathlib import Path
+          import httpx
+          import uvicorn
 
+          backend = str(Path("backend").resolve())
+          sys.path.insert(0, backend)
+          from app.main import app
+
+          config = uvicorn.Config(app, host="127.0.0.1", port=8000, log_level="warning")
+          server = uvicorn.Server(config)
+          thread = threading.Thread(target=server.run, daemon=True)
+          thread.start()
+          try:
+              ready = False
+              for _ in range(120):
+                  try:
+                      response = httpx.get("http://127.0.0.1:8000/api/v1/health", timeout=5)
+                      response.raise_for_status()
+                      print("GenomeAtlas API ready:", response.text)
+                      ready = True
+                      break
+                  except Exception:
+                      if not thread.is_alive():
+                          raise RuntimeError("GenomeAtlas API server stopped before becoming ready")
+                      time.sleep(2)
+              if not ready:
+                  raise RuntimeError("GenomeAtlas API did not become ready")
+              result = subprocess.run([sys.executable, "scripts/build_static_snapshot.py", "--sleep", "0.5"])
+              if result.returncode:
+                  raise SystemExit(result.returncode)
+          finally:
+              server.should_exit = True
+              thread.join(timeout=15)
+          '@ | python -
       - name: Verify offline gene snapshot coverage
         run: python scripts/verify_offline_gene_snapshot.py
 
