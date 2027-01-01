@@ -33,31 +33,34 @@ jobs:
       - name: Install backend dependencies
         run: python -m pip install --upgrade pip; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; python -m pip install -r backend/requirements.txt
 
-      - name: Start local API for snapshot export
+      - name: Start API and build complete static snapshot
         shell: pwsh
         run: |
           $api = Start-Process -FilePath python -ArgumentList @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000") -WorkingDirectory "$PWD/backend" -PassThru -RedirectStandardOutput "$env:TEMP/genomeatlas-api.log" -RedirectStandardError "$env:TEMP/genomeatlas-api-error.log"
-          $ready = $false
-          for ($i = 0; $i -lt 120; $i++) {
-            try {
-              $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 5
-              $health | ConvertTo-Json -Compress
-              $ready = $true
-              break
-            } catch {
-              Start-Sleep -Seconds 2
+          try {
+            $ready = $false
+            for ($i = 0; $i -lt 120; $i++) {
+              try {
+                $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 5
+                $health | ConvertTo-Json -Compress
+                $ready = $true
+                break
+              } catch {
+                Start-Sleep -Seconds 2
+              }
+            }
+            if (-not $ready) {
+              Get-Content "$env:TEMP/genomeatlas-api.log" -ErrorAction SilentlyContinue
+              Get-Content "$env:TEMP/genomeatlas-api-error.log" -ErrorAction SilentlyContinue
+              throw "Local GenomeAtlas API did not become ready."
+            }
+            python scripts/build_static_snapshot.py --sleep 0.5
+            if ($LASTEXITCODE -ne 0) { throw "Static API snapshot build failed with exit code $LASTEXITCODE." }
+          } finally {
+            if ($api -and -not $api.HasExited) {
+              Stop-Process -Id $api.Id -Force -ErrorAction SilentlyContinue
             }
           }
-          if (-not $ready) {
-            Get-Content "$env:TEMP/genomeatlas-api.log" -ErrorAction SilentlyContinue
-            Get-Content "$env:TEMP/genomeatlas-api-error.log" -ErrorAction SilentlyContinue
-            throw "Local GenomeAtlas API did not become ready."
-          }
-
-      - name: Build complete static API snapshot
-        run: python scripts/build_static_snapshot.py --sleep 0.5
-        env:
-          PYTHONUNBUFFERED: "1"
 
       - name: Verify offline gene snapshot coverage
         run: python scripts/verify_offline_gene_snapshot.py
