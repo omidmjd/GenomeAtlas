@@ -141,7 +141,7 @@ class SnapshotBuilder:
         # export contain real GRCh38 gene records, rather than name-only stubs.
         symbols_text = self.disease_genes_file.read_text(encoding="utf-8")
         match = re.search(
-            r"export\\s+const\\s+DISEASE_GENE_SYMBOLS\\s*=\\s*(\\[[\\s\\S]*?\\])\\s+as\\s+const",
+            r"export\s+const\s+DISEASE_GENE_SYMBOLS\s*=\s*(\[[\s\S]*?\])\s+as\s+const",
             symbols_text,
         )
         if not match:
