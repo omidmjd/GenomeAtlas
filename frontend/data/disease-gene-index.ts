@@ -258,7 +258,7 @@ export const DISEASE_GENE_SYMBOLS = [
   "YAP1",
   "ZCWPW1",
   "ZFTA",
-  "ZMYND15"
+  "ZMYND15",
   "ALK",
   "ARID1B",
   "CDKN2C",
