@@ -1,0 +1,110 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ChevronDown, Dna, ExternalLink, Search, ShieldCheck } from "lucide-react";
+
+type Gene = { symbol: string; role: string; context: "Germline" | "Somatic" | "Both" | "Predisposition" };
+type GeneGroup = { title: string; note: string; genes: Gene[] };
+type Cancer = { id: string; name: string; subtitle: string; histologies: string[]; groups: GeneGroup[] };
+
+const cancers: Cancer[] = [
+  {
+    id: "kidney", name: "Kidney cancer", subtitle: "Renal cell carcinoma (RCC) and hereditary renal tumour syndromes",
+    histologies: ["Clear-cell RCC", "Papillary RCC", "Chromophobe RCC", "Collecting-duct / medullary and other rare renal tumours"],
+    groups: [
+      { title: "Clear-cell RCC and chromosome 3p", note: "Core tumour-suppressor events in clear-cell renal cell carcinoma; tumour findings are not automatically inherited.", genes: [
+        {symbol:"VHL",role:"Hypoxia signalling; canonical clear-cell RCC driver",context:"Both"},{symbol:"PBRM1",role:"SWI/SNF chromatin remodelling",context:"Somatic"},{symbol:"BAP1",role:"Chromatin regulation; adverse-risk subset",context:"Both"},{symbol:"SETD2",role:"Histone methylation and genome integrity",context:"Somatic"},{symbol:"KDM5C",role:"Histone demethylation",context:"Somatic"},{symbol:"TP53",role:"Tumour-suppressor pathway; selected advanced tumours",context:"Somatic"},{symbol:"MTOR",role:"mTOR pathway activation",context:"Somatic"}
+      ]},
+      { title: "Papillary, chromophobe and metabolic RCC", note: "Associations vary by histological subtype; interpret in the context of pathology.", genes: [
+        {symbol:"MET",role:"Type 1 papillary RCC; receptor tyrosine kinase",context:"Both"},{symbol:"FH",role:"Fumarate hydratase; hereditary leiomyomatosis and RCC",context:"Predisposition"},{symbol:"FLCN",role:"Birt–Hogg–Dubé syndrome and hybrid oncocytic/chromophobe tumours",context:"Predisposition"},{symbol:"TSC1",role:"mTOR pathway; tuberous sclerosis-associated lesions",context:"Both"},{symbol:"TSC2",role:"mTOR pathway; tuberous sclerosis-associated lesions",context:"Both"},{symbol:"SDHA",role:"Succinate dehydrogenase; SDH-deficient RCC",context:"Predisposition"},{symbol:"SDHB",role:"Succinate dehydrogenase; SDH-deficient RCC",context:"Predisposition"},{symbol:"SDHC",role:"Succinate dehydrogenase; SDH-deficient RCC",context:"Predisposition"},{symbol:"SDHD",role:"Succinate dehydrogenase; SDH-deficient RCC",context:"Predisposition"},{symbol:"MITF",role:"Selected hereditary RCC risk allele context",context:"Predisposition"}
+      ]},
+      { title: "Additional hereditary renal cancer genes", note: "Consider genetic counselling/testing based on age, bilateral/multifocal disease, histology and family history.", genes: [
+        {symbol:"BAP1",role:"BAP1 tumour predisposition syndrome",context:"Predisposition"},{symbol:"PTEN",role:"PTEN hamartoma tumour syndrome",context:"Predisposition"},{symbol:"VHL",role:"Von Hippel–Lindau disease",context:"Predisposition"},{symbol:"CDC73",role:"Hyperparathyroidism-jaw tumour syndrome; rare renal lesions",context:"Predisposition"},{symbol:"CHEK2",role:"Reported susceptibility context; evidence depends on variant and study",context:"Predisposition"}
+      ]}
+    ]
+  },
+  {
+    id: "bladder", name: "Bladder cancer", subtitle: "Urothelial carcinoma: non-muscle-invasive, muscle-invasive and advanced disease",
+    histologies: ["Non-muscle-invasive urothelial carcinoma (NMIBC)", "Muscle-invasive urothelial carcinoma (MIBC)", "Variant histology and rare non-urothelial tumours"],
+    groups: [
+      { title: "Common urothelial tumour alterations", note: "Frequent somatic alterations; presence alone does not establish inherited risk.", genes: [
+        {symbol:"TERT",role:"Promoter alterations and telomerase activation",context:"Somatic"},{symbol:"FGFR3",role:"Receptor tyrosine kinase; enriched in papillary NMIBC",context:"Somatic"},{symbol:"TP53",role:"Cell-cycle checkpoint; common in invasive disease",context:"Somatic"},{symbol:"RB1",role:"Cell-cycle regulation",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K signalling",context:"Somatic"},{symbol:"ERBB2",role:"HER2 signalling; subset of urothelial tumours",context:"Somatic"},{symbol:"HRAS",role:"RAS/MAPK signalling",context:"Somatic"},{symbol:"KRAS",role:"RAS/MAPK signalling",context:"Somatic"},{symbol:"NRAS",role:"RAS/MAPK signalling",context:"Somatic"},{symbol:"KMT2D",role:"Chromatin modification",context:"Somatic"},{symbol:"KDM6A",role:"Chromatin regulation",context:"Somatic"},{symbol:"ARID1A",role:"SWI/SNF chromatin remodelling",context:"Somatic"}
+      ]},
+      { title: "DNA repair, chromatin and tumour suppression", note: "Alterations may inform research and molecular classification; clinical use is context- and guideline-dependent.", genes: [
+        {symbol:"ERCC2",role:"Nucleotide-excision repair; mutational signature association",context:"Somatic"},{symbol:"ATM",role:"DNA-damage response",context:"Both"},{symbol:"BRCA1",role:"Homologous recombination repair",context:"Both"},{symbol:"BRCA2",role:"Homologous recombination repair",context:"Both"},{symbol:"FANCC",role:"Fanconi anaemia pathway",context:"Both"},{symbol:"RB1",role:"Retinoblastoma/cell-cycle pathway",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle control",context:"Somatic"},{symbol:"STAG2",role:"Cohesin complex and chromosome segregation",context:"Somatic"},{symbol:"EP300",role:"Transcriptional and chromatin regulation",context:"Somatic"},{symbol:"CREBBP",role:"Transcriptional and chromatin regulation",context:"Somatic"}
+      ]},
+      { title: "Hereditary predisposition and mismatch repair", note: "Lynch syndrome is an established inherited predisposition to upper-tract urothelial cancer and can also be relevant in bladder cancer assessment.", genes: [
+        {symbol:"MSH2",role:"Mismatch repair; Lynch syndrome",context:"Predisposition"},{symbol:"MSH6",role:"Mismatch repair; Lynch syndrome",context:"Predisposition"},{symbol:"MLH1",role:"Mismatch repair; Lynch syndrome",context:"Predisposition"},{symbol:"PMS2",role:"Mismatch repair; Lynch syndrome",context:"Predisposition"},{symbol:"EPCAM",role:"3′ deletions can silence MSH2; Lynch syndrome",context:"Predisposition"},{symbol:"BRCA2",role:"Hereditary DNA-repair predisposition; assess evidence per context",context:"Predisposition"}
+      ]}
+    ]
+  },
+  {
+    id: "prostate", name: "Prostate cancer", subtitle: "Localized, metastatic hormone-sensitive and castration-resistant prostate cancer",
+    histologies: ["Acinar adenocarcinoma", "Ductal and other uncommon variants", "Neuroendocrine / small-cell transformation"],
+    groups: [
+      { title: "Hereditary susceptibility and homologous recombination repair", note: "Germline pathogenic variants have implications for inherited risk and family counselling; somatic findings are separate.", genes: [
+        {symbol:"BRCA2",role:"Homologous recombination; established inherited and tumour biomarker",context:"Both"},{symbol:"BRCA1",role:"Homologous recombination repair",context:"Both"},{symbol:"ATM",role:"DNA-damage signalling",context:"Both"},{symbol:"PALB2",role:"BRCA complex partner",context:"Both"},{symbol:"CHEK2",role:"DNA-damage checkpoint; susceptibility evidence varies",context:"Both"},{symbol:"CDK12",role:"Transcription and DNA-repair regulation; biallelic loss in a subset",context:"Somatic"},{symbol:"RAD51C",role:"Homologous recombination repair",context:"Both"},{symbol:"RAD51D",role:"Homologous recombination repair",context:"Both"},{symbol:"FANCA",role:"Fanconi anaemia / DNA-repair pathway",context:"Both"}
+      ]},
+      { title: "Prostate lineage, androgen signalling and tumour suppressors", note: "Somatic drivers and lineage markers; they are not interchangeable with germline susceptibility genes.", genes: [
+        {symbol:"AR",role:"Androgen receptor signalling and treatment resistance",context:"Somatic"},{symbol:"TMPRSS2",role:"Common fusion partner in ETS-rearranged prostate cancer",context:"Somatic"},{symbol:"ERG",role:"ETS-family fusion oncogene",context:"Somatic"},{symbol:"SPOP",role:"Recurrent prostate cancer driver",context:"Somatic"},{symbol:"FOXA1",role:"Lineage-specific transcription factor",context:"Somatic"},{symbol:"PTEN",role:"PI3K–AKT pathway tumour suppressor",context:"Both"},{symbol:"TP53",role:"Tumour suppressor; progression and lineage plasticity",context:"Somatic"},{symbol:"RB1",role:"Cell-cycle regulation; neuroendocrine transformation",context:"Somatic"},{symbol:"MYC",role:"Oncogenic transcriptional regulator",context:"Somatic"},{symbol:"NKX3-1",role:"Prostate lineage tumour suppressor",context:"Somatic"},{symbol:"CHD1",role:"Chromatin remodelling",context:"Somatic"}
+      ]},
+      { title: "Mismatch repair, MSI and additional predisposition genes", note: "Assess tumour testing and germline testing using current clinical criteria and validated laboratories.", genes: [
+        {symbol:"MLH1",role:"Mismatch repair",context:"Both"},{symbol:"MSH2",role:"Mismatch repair / Lynch syndrome",context:"Both"},{symbol:"MSH6",role:"Mismatch repair / Lynch syndrome",context:"Both"},{symbol:"PMS2",role:"Mismatch repair / Lynch syndrome",context:"Both"},{symbol:"EPCAM",role:"Lynch syndrome-associated MSH2 silencing",context:"Predisposition"},{symbol:"HOXB13",role:"Inherited prostate cancer susceptibility (G84E and other variants)",context:"Predisposition"},{symbol:"RNASEL",role:"Historically studied susceptibility locus; clinical interpretation is variant-specific",context:"Predisposition"},{symbol:"MSMB",role:"Prostate cancer susceptibility locus",context:"Predisposition"},{symbol:"PCAT1",role:"Non-coding locus associated with prostate cancer biology",context:"Somatic"}
+      ]}
+    ]
+  },
+  {
+    id: "testis", name: "Testicular cancer", subtitle: "Germ-cell tumours, sex-cord stromal tumours and rare testicular malignancies",
+    histologies: ["Seminoma", "Non-seminomatous germ-cell tumours (embryonal carcinoma, yolk-sac tumour, choriocarcinoma, teratoma)", "Sex-cord stromal and other rare tumours"],
+    groups: [
+      { title: "Germ-cell tumour biology and recurrent alterations", note: "Most adult testicular germ-cell tumour biology is not explained by a single inherited high-penetrance gene; 12p gain is a characteristic somatic event.", genes: [
+        {symbol:"KIT",role:"KIT signalling; subset of seminomas",context:"Somatic"},{symbol:"KRAS",role:"RAS/MAPK signalling",context:"Somatic"},{symbol:"NRAS",role:"RAS/MAPK signalling",context:"Somatic"},{symbol:"BRAF",role:"MAPK pathway; uncommon context",context:"Somatic"},{symbol:"TP53",role:"Tumour-suppressor alterations in selected subtypes",context:"Somatic"},{symbol:"MDM2",role:"p53 regulation; amplification in selected tumours",context:"Somatic"},{symbol:"CCND2",role:"Cell-cycle regulation; 12p-associated region",context:"Somatic"},{symbol:"NANOG",role:"Pluripotency and germ-cell tumour biology",context:"Somatic"},{symbol:"POU5F1",role:"OCT4; germ-cell lineage marker",context:"Somatic"},{symbol:"SOX17",role:"Seminoma lineage marker",context:"Somatic"},{symbol:"SOX2",role:"Embryonal carcinoma lineage marker",context:"Somatic"},{symbol:"DMRT1",role:"12p region; germ-cell development and tumour biology",context:"Somatic"}
+      ]},
+      { title: "Susceptibility and germ-cell development", note: "Risk is polygenic and epidemiological; the listed genes/loci have differing levels of association and are not a standalone clinical panel.", genes: [
+        {symbol:"KITLG",role:"Well-established GWAS susceptibility locus",context:"Predisposition"},{symbol:"BAK1",role:"Apoptosis-related susceptibility locus",context:"Predisposition"},{symbol:"SPRY4",role:"RAS/MAPK regulation; susceptibility locus",context:"Predisposition"},{symbol:"ATF7IP",role:"Epigenetic regulation; susceptibility locus",context:"Predisposition"},{symbol:"DMRT1",role:"Sex determination and germ-cell development; susceptibility locus",context:"Predisposition"},{symbol:"TERT",role:"Telomere biology; reported susceptibility locus",context:"Predisposition"},{symbol:"PDE11A",role:"Reported susceptibility association",context:"Predisposition"},{symbol:"DAZL",role:"Germ-cell development; biological relevance",context:"Predisposition"},{symbol:"DDX3Y",role:"Y-chromosome germ-cell biology; not a routine tumour driver",context:"Predisposition"}
+      ]},
+      { title: "Sex-cord stromal and selected rare tumours", note: "These entities are biologically distinct from germ-cell tumours and require histology-specific interpretation.", genes: [
+        {symbol:"DICER1",role:"Rare Sertoli–Leydig / sex-cord stromal tumour predisposition context",context:"Predisposition"},{symbol:"FOXL2",role:"Sex-cord stromal tumour biology; variant context differs by site",context:"Somatic"},{symbol:"CTNNB1",role:"WNT/β-catenin pathway in selected stromal tumours",context:"Somatic"},{symbol:"GNAS",role:"Selected rare testicular tumour contexts",context:"Somatic"}
+      ]}
+    ]
+  }
+];
+
+function CancerCard({ cancer }: { cancer: Cancer }) {
+  const [query, setQuery] = useState("");
+  const allGenes = cancer.groups.flatMap((g) => g.genes);
+  const filteredGroups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return cancer.groups.map((group) => ({...group, genes: group.genes.filter((gene) => !q || gene.symbol.toLowerCase().includes(q) || gene.role.toLowerCase().includes(q))})).filter((group) => group.genes.length);
+  }, [cancer, query]);
+  const uniqueCount = new Set(allGenes.map((g) => g.symbol)).size;
+  return (
+    <article id={cancer.id} className="card scroll-mt-24 overflow-hidden">
+      <details className="group" open>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0"><span className="block text-lg font-bold text-slate-900 dark:text-white">{cancer.name}</span><span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">{cancer.subtitle}</span><span className="mt-2 inline-flex flex-wrap gap-2"><span className="chip"><Dna size={12}/>{uniqueCount} catalogue entries</span><span className="chip">{cancer.groups.length} gene groups</span></span></span>
+          <ChevronDown size={18} className="shrink-0 text-slate-400 transition group-open:rotate-180"/>
+        </summary>
+        <div className="border-t border-slate-200/70 px-5 pb-5 pt-4 dark:border-slate-800">
+          <div className="mb-4 flex flex-wrap gap-2">{cancer.histologies.map((h)=><span key={h} className="chip">{h}</span>)}</div>
+          <label className="relative mb-4 block"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input className="input-base pl-9" value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Filter genes in this cancer…" aria-label={`Filter ${cancer.name} genes`}/></label>
+          <div className="space-y-4">
+            {filteredGroups.map((group)=><section key={group.title}><h3 className="font-semibold text-slate-800 dark:text-slate-100">{group.title}</h3><p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{group.note}</p><div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{group.genes.map((gene)=><div key={gene.symbol} className="rounded-xl border border-slate-200/80 bg-white/70 p-3 dark:border-slate-700 dark:bg-slate-950/40"><div className="flex items-center justify-between gap-2"><Link href={`/search?q=${encodeURIComponent(gene.symbol)}`} className="font-bold text-teal-700 hover:underline dark:text-teal-300">{gene.symbol}</Link><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{gene.context}</span></div><p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{gene.role}</p><div className="mt-2 flex gap-3 text-[11px]"><a className="inline-flex items-center gap-1 text-slate-500 hover:text-teal-600" href={`https://www.ncbi.nlm.nih.gov/gene/?term=${encodeURIComponent(gene.symbol)}[Gene Name]`} target="_blank" rel="noreferrer">NCBI Gene <ExternalLink size={10}/></a><a className="inline-flex items-center gap-1 text-slate-500 hover:text-teal-600" href={`https://www.ncbi.nlm.nih.gov/clinvar/?term=${encodeURIComponent(gene.symbol)}[gene]`} target="_blank" rel="noreferrer">ClinVar <ExternalLink size={10}/></a></div></div>)}</div></section>)}
+            {filteredGroups.length===0 ? <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500 dark:border-slate-700">No genes match this filter.</p> : null}
+          </div>
+        </div>
+      </details>
+    </article>
+  );
+}
+
+export function CancerDiseaseCatalog() {
+  return (
+    <section className="space-y-4">
+      <div><p className="eyebrow">Urologic oncology · curated starter catalogue</p><h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">Urologic cancer gene explorer</h2><p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">Subtype-aware gene lists for renal, bladder, prostate and testicular cancers. Search within each disease and open gene records or source databases.</p></div>
+      <div className="grid gap-4">{cancers.map((cancer)=><CancerCard key={cancer.id} cancer={cancer}/>)}</div>
+      <aside className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/20 dark:text-amber-200"><div className="flex items-center gap-2 font-bold"><ShieldCheck size={14}/> Scientific interpretation</div><p className="mt-1">This is a curated research navigation catalogue, not a complete clinical gene panel. Gene–cancer relationships differ in strength and context. Germline predisposition, somatic driver status, biomarker relevance and lineage-marker expression are explicitly distinguished; a listed gene does not imply pathogenicity, diagnosis, actionability or treatment eligibility. Confirm variants, transcript/build, tumour histology and evidence using current primary sources and clinical guidelines.</p></aside>
+    </section>
+  );
+}
