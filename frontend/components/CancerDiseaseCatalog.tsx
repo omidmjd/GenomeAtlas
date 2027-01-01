@@ -71,6 +71,30 @@ const cancers: Cancer[] = [
   }
   ,
   {
+    id: "upper-tract-urothelial", name: "Upper-tract urothelial carcinoma", subtitle: "Renal pelvis and ureter urothelial carcinoma",
+    histologies: ["Renal-pelvis urothelial carcinoma", "Ureteral urothelial carcinoma", "Lynch-syndrome-associated upper-tract disease"],
+    groups: [
+      { title: "Somatic drivers and actionable molecular context", note: "Alterations overlap with bladder urothelial carcinoma; prevalence and relevance vary by site, stage and histology.", genes: [
+        {symbol:"FGFR3",role:"Receptor tyrosine kinase; selected urothelial tumours",context:"Somatic"},{symbol:"TP53",role:"Tumour-suppressor alteration, more common in invasive biology",context:"Somatic"},{symbol:"RB1",role:"Cell-cycle control",context:"Somatic"},{symbol:"TERT",role:"Promoter alterations and telomerase activation",context:"Somatic"},{symbol:"ERCC2",role:"Nucleotide-excision repair and mutational signature",context:"Somatic"},{symbol:"KDM6A",role:"Chromatin regulation",context:"Somatic"},{symbol:"STAG2",role:"Cohesin complex",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K signalling",context:"Somatic"},{symbol:"ERBB2",role:"HER2 pathway in a subset",context:"Somatic"},{symbol:"HRAS",role:"RAS/MAPK signalling",context:"Somatic"}
+      ]},
+      { title: "Lynch syndrome and inherited predisposition", note: "Upper-tract urothelial carcinoma is a recognised Lynch syndrome-associated malignancy; evaluate germline testing based on personal and family history and current criteria.", genes: [
+        {symbol:"MSH2",role:"Mismatch repair; particularly important in Lynch-associated upper-tract disease",context:"Predisposition"},{symbol:"MLH1",role:"Mismatch repair",context:"Predisposition"},{symbol:"MSH6",role:"Mismatch repair",context:"Predisposition"},{symbol:"PMS2",role:"Mismatch repair",context:"Predisposition"},{symbol:"EPCAM",role:"3′ deletions can silence MSH2",context:"Predisposition"}
+      ]}
+    ]
+  },
+  {
+    id: "penile", name: "Penile cancer", subtitle: "Penile squamous-cell carcinoma and HPV-associated disease",
+    histologies: ["HPV-associated penile squamous-cell carcinoma", "HPV-independent penile squamous-cell carcinoma", "Basaloid, warty, usual and verrucous subtypes"],
+    groups: [
+      { title: "Somatic drivers and tumour-suppressor pathways", note: "Molecular findings are heterogeneous and are primarily research or tumour-characterisation biomarkers; do not infer an approved targeted therapy from gene presence alone.", genes: [
+        {symbol:"TP53",role:"Tumour-suppressor pathway; often altered in HPV-independent disease",context:"Somatic"},{symbol:"CDKN2A",role:"Cell-cycle regulation; p16 biology is strongly linked to HPV context",context:"Somatic"},{symbol:"PIK3CA",role:"PI3K pathway activation",context:"Somatic"},{symbol:"NOTCH1",role:"Squamous differentiation pathway",context:"Somatic"},{symbol:"EGFR",role:"Receptor tyrosine kinase expression/signalling",context:"Somatic"},{symbol:"HRAS",role:"RAS/MAPK signalling",context:"Somatic"},{symbol:"FAT1",role:"Cell adhesion and Hippo signalling",context:"Somatic"},{symbol:"CASP8",role:"Apoptosis pathway",context:"Somatic"},{symbol:"FBXW7",role:"Ubiquitin-mediated protein regulation",context:"Somatic"},{symbol:"PTEN",role:"PI3K–AKT pathway tumour suppressor",context:"Somatic"},{symbol:"RB1",role:"Cell-cycle regulation",context:"Somatic"},{symbol:"CCND1",role:"Cyclin D1 cell-cycle driver",context:"Somatic"},{symbol:"TERT",role:"Telomerase activation",context:"Somatic"}
+      ]},
+      { title: "HPV-related molecular context", note: "Viral oncogene activity and p16 immunohistochemistry are not equivalent to a host-gene pathogenic variant.", genes: [
+        {symbol:"CDKN2A",role:"p16INK4a expression as a surrogate marker in HPV-associated tumours",context:"Somatic"},{symbol:"TP53",role:"Often functionally affected by HPV E6 in HPV-associated disease",context:"Somatic"}
+      ]}
+    ]
+  },
+  {
     id: "esophageal", name: "Esophageal cancer", subtitle: "Esophageal squamous-cell carcinoma and adenocarcinoma",
     histologies: ["Esophageal squamous-cell carcinoma (ESCC)", "Esophageal adenocarcinoma (EAC)", "Barrett-associated neoplasia"],
     groups: [
