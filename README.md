@@ -56,6 +56,19 @@ backend\.venv\Scripts\python.exe scripts\build_static_snapshot.py
 powershell -ExecutionPolicy Bypass -File scripts\publish-pages.ps1
 ```
 
+For the complete male-infertility catalogue, warm all 107 symbols before building the snapshot:
+
+```powershell
+# From the repository root; resolves the canonical catalogue through MyGene/Ensembl/UniProt
+python scripts\\warm_infertility_genes.py
+# Then start the API in one terminal (from backend\\)
+.\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --port 8000
+# In a second terminal (from the repository root)
+backend\\.venv\\Scripts\\python.exe scripts\\build_static_snapshot.py
+```
+
+The warm-up script validates that the catalogue contains exactly 107 unique symbols and reports unresolved genes instead of silently treating a partial refresh as complete. The snapshot builder then exports every gene present in the backend cache, including gene details, disease/pathway/therapeutic associations, graph payloads and ClinVar variant groups where upstream data is available. The snapshot remains read-only on GitHub Pages; live upstream refresh still requires the FastAPI backend.
+
 Then commit the refreshed snapshot under `frontend\public\api-snapshot\` and push to `main`;
 the Pages workflow rebuilds and redeploys the public site automatically. Pushing a change to
 `.github/workflows/` needs a token with the `workflow` scope (or edit the workflow in the
